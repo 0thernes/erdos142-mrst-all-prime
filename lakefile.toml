@@ -1,0 +1,18 @@
+name = "mrst_all_prime_zero_mathlib"
+version = "1.0.0"
+defaultTargets = ["MRST", "Solution", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "MRST"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "VerifyAxioms"

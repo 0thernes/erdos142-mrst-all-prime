@@ -1,0 +1,42 @@
+{
+  "pillar": "05_MRST_AllPrime_ZeroMathlib",
+  "checks": [
+    {
+      "name": "lcm_ge_pow2_exact_1_to_60",
+      "ok": true
+    },
+    {
+      "name": "divisor_obstruction_table_and_coprime6",
+      "ok": true,
+      "exceptions": [
+        [
+          29,
+          4,
+          15
+        ],
+        [
+          29,
+          6,
+          16
+        ]
+      ]
+    },
+    {
+      "name": "analytic_growth_bounds_p_ge_73",
+      "ok": true
+    },
+    {
+      "name": "independent_p5_N23_brute_exhaustion_and_p7_witness",
+      "ok": true,
+      "p5_size6_hits": 0
+    },
+    {
+      "name": "nonclass_exception_witnesses_5_1_5_2_7_2",
+      "ok": true
+    },
+    {
+      "name": "extremal_count_formulas_checked",
+      "ok": true
+    }
+  ]
+}

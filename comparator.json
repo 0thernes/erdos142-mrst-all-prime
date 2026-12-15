@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MRST.Palomar.lcm_ge_pow2",
+    "MRST.Palomar.divisor_obstruction",
+    "MRST.Palomar.complete_residue_class_all_prime_ge_29",
+    "MRST.Palomar.mrst_conjecture_4_2_all_prime_ge_29",
+    "MRST.Palomar.mrst_exact_extremal_counts_ge_29",
+    "MRST.Palomar.mrst_small_primes_5_and_7_exact",
+    "MRST.Palomar.mrst_small_prime_nonclass_exceptions"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "definition_names": []
+}

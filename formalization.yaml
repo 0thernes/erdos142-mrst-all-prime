@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+version: v0.4
+project:
+  name: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 29 and Kernel-Verified Small Primes p = 5, 7'
+  description: 'First 100% end-to-end zero-Mathlib Lean 4.35.0 proof of complete residue-class rigidity (Theorem 2.1), MRST Conjecture 4.2 (Theorem 1.1: w_2(p; p+2) = p(p-1) + 3 and r_p(m+2) = r_p(m+3) = (p-1)^2), and exact extremal counts (Corollary 2.2: p, 1 + p(p-1), 2p + (p-2)p^2) for ALL primes p >= 29, together with pure-kernel BlockCert refutations for p = 5 (854 DFS nodes) and p = 7 (4,906 DFS nodes) plus explicit non-class counterexample witnesses at (5,1), (5,2), and (7,2). Explicitly cites Deldor14 DRAT certificates (p <= 31) and SmallPrime.py exhaustive checks for the intermediate primes {11, 13, 17, 19, 23}.'
+  authors:
+  - Alexander Stephen Donahue
+  responsible_maintainers:
+  - Alexander Stephen Donahue
+  license: Apache-2.0
+  orcid: 0009-0006-8168-9648
+  github: 0thernes
+classification:
+  arxiv:
+  - math.CO
+  - math.NT
+  - cs.LO
+  msc2020:
+  - 05D10
+  - 11B25
+  - 05C65
+  - 03B35
+  - 68V15
+sources:
+- title: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 for All Primes p >= 29'
+  authors:
+  - Alexander Stephen Donahue
+  id: https://github.com/0thernes/erdos142-mrst-all-prime
+  type: original-proof
+  relationship: other
+  author_endorsement: participated
+  note: Original zero-Mathlib Lean 4.35.0 formalization and AMS-LaTeX preprint (not externally peer reviewed); all 7 Palomar targets verified across five independent kernels.
+- title: 'Some results on a class of mixed van der Waerden numbers'
+  authors:
+  - K. Maran
+  - S. P. Reddy
+  - D. Sharma
+  - A. Tripathi
+  id: https://doi.org/10.1216/RMJ-2018-48-3-885
+  type: article
+  location: Theorem 2.11 and Conjecture 4.2 (Rocky Mountain J. Math. 48 (2018), no. 3, 885-904)
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  scope: '7 Palomar-isolated zero-Mathlib Lean 4.35.0 theorems verified across five independent kernels covering ALL primes p >= 29 end-to-end plus pure-kernel p = 5 and p = 7. Intermediate finite primes p in {11, 13, 17, 19, 23} are certified externally by Deldor14 DRAT traces and SmallPrime.py exhaustive search (honestly recorded outside the Lean kernel). Erdos Problem #142 remains open.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: MRST.Palomar.lcm_ge_pow2
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.divisor_obstruction
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.complete_residue_class_all_prime_ge_29
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.mrst_conjecture_4_2_all_prime_ge_29
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.mrst_exact_extremal_counts_ge_29
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.mrst_small_primes_5_and_7_exact
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.mrst_small_prime_nonclass_exceptions
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+automation:
+  methods:
+  - method: manual
+    prompting_notes: Alexander Stephen Donahue directed problem selection, mathematical frontier targeting, independent verification criteria, falsification controls, and manuscript review.
+  - method: agent
+    models:
+    - Gemini (Antigravity)
+    - Claude / Codex (local agentic workflows)
+    framework: Antigravity
+    tool_setup: Zero-Mathlib Lean 4.35.0, five independent kernel checkers (lean, leanchecker, leanchecker-paranoid, con-leche, con-ron, nanoda_bin), exact Python oracle, Tectonic AMS-LaTeX.
+  notes: AI-assisted research and formalization under human direction; every headline theorem is independently verified across five operational Lean 4.35.0 kernels with zero sorry and zero custom axioms.
+review:
+  status: self-assessed
+  notes: Not externally peer reviewed. Independently verified across five operational Lean 4.35.0 kernels, exact Challenge/Solution signature match, live negative tamper tests, and independent exact Python oracle.

@@ -1,0 +1,33 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{BloomErdos142}
+Thomas~F. Bloom, \emph{{Erd{\H{o}}s} {P}roblem \#142},
+  \url{https://www.erdosproblems.com/142}, 2026.
+
+\bibitem{Deldor14PR1}
+{Deldor14}, \emph{{DRAT} unsatisfiability certificates for mixed van der
+  {W}aerden prime thresholds $p \le 31$}, \texttt{Deldor14/open-math-agents}
+  Pull Request \#1 (28 November 2026), 2026.
+
+\bibitem{ErdosTuran1936}
+P.~Erd{\H{o}}s and P.~Tur\'an, \emph{On some sequences of integers}, Journal of
+  the London Mathematical Society \textbf{11} (1936), 261--264.
+
+\bibitem{Korsky2026}
+S.~Korsky, \emph{Hitting arithmetic progressions at the square-root scale},
+  2026, \href{https://arxiv.org/abs/2606.01780v2}{arXiv:2606.01780v2}.
+
+\bibitem{MRST2018}
+K.~Maran, S.~P. Reddy, D.~Sharma, and A.~Tripathi, \emph{Some results on a
+  class of mixed van der {W}aerden numbers}, Rocky Mountain Journal of
+  Mathematics \textbf{48} (2018), no.~3, 885--904,
+  \href{https://doi.org/10.1216/RMJ-2018-48-3-885}{doi:10.1216/RMJ-2018-48-3-885}.
+
+\end{thebibliography}

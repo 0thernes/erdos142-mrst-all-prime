@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "mrst_all_prime_zero_mathlib",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this formalization or preprint, please cite it as below."
+type: software
+title: "An End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 29 and Kernel-Verified Small Primes p in {5, 7}"
+version: "1.0.0"
+date-released: "2026-12-15"
+license: Apache-2.0
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos142-mrst-all-prime"
+keywords:
+  - "MRST Conjecture 4.2"
+  - "mixed van der Waerden numbers"
+  - "Erdos Problem 142"
+  - "Lean 4"
+  - "zero-Mathlib"
+  - "Palomar"

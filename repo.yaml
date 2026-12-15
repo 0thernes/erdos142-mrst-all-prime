@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=./repo-standard.schema.json
+# Project manifest for the Build Standard for LLMs v1.2.0.
+standard: "1.2.0"
+name: "erdos142-mrst-all-prime"
+description: "End-to-end zero-Mathlib Lean 4.35.0 proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1)+3) for all primes p >= 29 and pure-kernel BlockCert refutations for p = 5, 7"
+owner: "Alexander Stephen Donahue (0thernes)"
+year: "2026"
+project_type: research
+stack: [lean4, python, latex]
+flags:
+  public: true
+  package: false
+  visual: false
+  ui: false
+  native: false
+  ai: false
+  personal_data: false
+  service: false
+  deployed: false
+  api: false
+  perf: false
+  concurrent: false
+  numeric: true
+  experimental: true
+  ml: false
+  formal: true
+items:
+  A01: {status: done}
+  A02: {status: done}
+  A03: {status: done}
+  A04: {status: done}
+  A05: {status: n/a, note: "Pure mathematical formalization + AMS-LaTeX PDF (no GUI)"}
+  A06: {status: done}
+  A07: {status: done}
+  A08: {status: done}
+  A09: {status: done}
+  A10: {status: done}
+  A11: {status: done}
+  A12: {status: done}
+  A13: {status: done}
+  A14: {status: done}
+  A15: {status: done}
+  A16: {status: done}
+  A17: {status: done}
+  A18: {status: n/a, note: "Lean single-maintainer research repo per Build Standard R5"}
+  A19: {status: done}
+  A20: {status: done}
+  A21: {status: n/a, note: "Proof architecture documented directly in paper/main.tex and STATEMENT_FIDELITY.md"}
+  A22: {status: done}
+  A23: {status: done}
+  A24: {status: done}
+  A25: {status: done}
+  A26: {status: n/a, note: "No social preview image required for formal mathematics archive"}
+  A27: {status: n/a, note: "PDF manuscript distributed via GitHub Releases and arXiv tarball"}
+  A28: {status: done}
+  A29: {status: done}
+  A30: {status: n/a, note: "Single-maintainer repo per R5"}
+  A31: {status: done}
+  A32: {status: done}
+  A33: {status: done}
+  A34: {status: done}
+  A35: {status: done}
+  A36: {status: n/a, note: "Not a deployed service"}
+  A37: {status: n/a, note: "Build and verification timings reported honestly in audit_artifacts/"}
+  A38: {status: n/a, note: "No user interface"}
+  A39: {status: done}
+  A40: {status: n/a, note: "Repo ships deterministic Lean 4 proofs and Python oracles; no runtime AI calls"}
+  A41: {status: n/a, note: "Version 1.0.0 archival formalization"}
+  A42: {status: done}
+  A43: {status: n/a, note: "Executable examples and witnesses embedded in Challenge.lean and scripts/oracle_verify.py"}
+  A44: {status: n/a, note: "Terminology defined in paper/main.tex and STATEMENT_FIDELITY.md"}
+  A45: {status: n/a, note: "No personal data collected or processed"}
+  B01: {status: done}
+  B02: {status: done}
+  B03: {status: done}
+  B04: {status: done}
+  B05: {status: done}
+  B06: {status: done}
+  B07: {status: done}
+  B08: {status: done}
+  B09: {status: n/a, note: "No network API"}
+  B10: {status: done}
+  B11: {status: done}
+  B12: {status: done}
+  B13: {status: done}
+  B14: {status: n/a, note: "Exact mathematical equivalence checked by five independent Lean 4 kernels"}
+  B15: {status: n/a, note: "Exact exhaustive and symbolic verification rather than randomized fuzzing"}
+  B16: {status: n/a, note: "No C/C++ native binaries"}
+  B17: {status: done}
+  B18: {status: done}
+  B19: {status: n/a, note: "Single-threaded deterministic proof verification"}
+  B20: {status: done}
+  B21: {status: n/a, note: "Not a distributed service"}
+  B22: {status: done}
+  B23: {status: n/a, note: "Full dependent-type kernel verification supersedes finite design model checking"}
+  B24: {status: done}
+  B25: {status: n/a, note: "No imperative runtime code"}
+  B26: {status: done}
+  B27: {status: n/a, note: "Archival release; timings logged in audit_artifacts/six_kernel_report.json"}
+  B28: {status: n/a, note: "Deterministic proofs and exact integer oracles (no stochastic seeds)"}
+  B29: {status: n/a, note: "Deterministic mathematical theorems (no statistical hypothesis tests)"}
+  B30: {status: n/a, note: "Deterministic mathematical theorems"}
+  B31: {status: n/a, note: "Deterministic mathematical theorems"}
+  B32: {status: n/a, note: "Mathematical formalization"}
+  B33: {status: n/a, note: "No ML models"}
+  B34: {status: n/a, note: "No runtime LLM calls"}
+  B35: {status: done}
+  B36: {status: done}
+  B37: {status: done}
+  B38: {status: done}
+  B39: {status: done}
+  B40: {status: done}
+  B41: {status: done}
+  B42: {status: done}
+  B43: {status: done}
+  B44: {status: done}
+  B45: {status: partial, note: "Not externally peer reviewed; mechanically checked across five independent Lean 4 kernels"}
