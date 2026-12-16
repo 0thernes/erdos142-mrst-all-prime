@@ -62,7 +62,10 @@ theorem lcm_ge_pow2 (B M : Nat) (hB : 1 ≤ B) (hM : 1 ≤ M)
     2 ^ (B - 1) ≤ M := by
   sorry
 
-/-- Target 2: Divisor obstruction (Lemma 4.2) for ALL primes `p ≥ 29`. -/
+/-- Target 2: Divisor obstruction (Lemma 4.2) for all primes `p ≥ 29`:
+    given integers `L, j, a, b, c` with `p - 3 ≤ 3 * L`, `1 ≤ j ≤ p - L`, `1 ≤ a < p`,
+    `1 ≤ b < j * p`, `1 ≤ c < j * p`, and `(c = 1 ∨ p - 1 ≤ 2 * L + j)`, there exists a single
+    positive integer `d` with `1 ≤ d ≤ L + j - 1` that divides none of `a`, `b`, and `c`. -/
 theorem divisor_obstruction (p L j a b c : Nat)
     (hp : IsPrimeNat p) (hp29 : 29 ≤ p)
     (hL : p - 3 ≤ 3 * L) (hj1 : 1 ≤ j) (hjU : j ≤ p - L)
@@ -73,7 +76,9 @@ theorem divisor_obstruction (p L j a b c : Nat)
     ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ (d ∣ a) ∧ ¬ (d ∣ b) ∧ ¬ (d ∣ c) := by
   sorry
 
-/-- Target 3: **COMPLETE RESIDUE-CLASS RIGIDITY (Theorem 2.1)** for ALL primes `p ≥ 29` and `0 ≤ s ≤ 3`. -/
+/-- Target 3: Complete residue-class rigidity (Theorem 2.1): for every prime `p ≥ 29`, every offset
+    `0 ≤ s ≤ 3`, and every `p`-AP transversal `H ⊆ [1, p(p - 1) + s]` of size `|H| ≤ p + 1`,
+    `H` contains every element of `[1, p(p - 1) + s]` belonging to some residue class modulo `p`. -/
 theorem complete_residue_class_all_prime_ge_29 (p s : Nat) (H : Nat → Bool)
     (hp : IsPrimeNat p) (hp29 : 29 ≤ p) (hs : s ≤ 3)
     (htr : IsAPTransversal p (p * (p - 1) + s) H)
@@ -95,7 +100,9 @@ theorem mrst_conjecture_4_2_all_prime_ge_29 (p : Nat) (hp : IsPrimeNat p) (hp29 
     (∀ A, IsAPFree p (m + 3) A → countIcc (m + 3) A ≤ (p - 1) * (p - 1)) := by
   sorry
 
-/-- Target 5: **EXACT EXTREMAL COUNTS (Corollary 2.2)** `p`, `1 + p(p - 1)`, `2p + (p - 2)p^2` for ALL primes `p ≥ 29`. -/
+/-- Target 5: Exact distinct minimum transversal counts (Corollary 2.2): for every prime `p ≥ 29`,
+    on `[1, p(p - 1) + s]` the number of distinct minimum `p`-AP transversals (size `p - 1 + s`)
+    is `p` for `s = 0`, `1 + p(p - 1)` for `s = 1`, and `2p + (p - 2)p^2` for `s = 2`. -/
 theorem mrst_exact_extremal_counts_ge_29 (p : Nat) (hp : IsPrimeNat p) (hp29 : 29 ≤ p) :
     (minTransversalChar p 0).length = p ∧
     (minTransversalChar p 1).length = 1 + p * (p - 1) ∧
