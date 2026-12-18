@@ -26,6 +26,7 @@ All seven theorem proofs in `Solution.lean` compile with zero Mathlib, zero `sor
 lake build MRST Solution VerifyAxioms
 lake env lean VerifyAxioms.lean
 python3 scripts/oracle_verify.py
+python3 scripts/intermediate_primes.py
 ```
 
 ## Verification Summary (Palomar Run vs. Local Tool Runs)
@@ -50,5 +51,28 @@ python3 scripts/oracle_verify.py
 
 ## Honest Boundary Notice
 
-- **Intermediate Finite Primes `p in {11, 13, 17, 19, 23}`:** Outside this repository's Lean 4 kernel. External finite certificates are recorded in [Deldor14/open-math-agents PR #1](https://github.com/Deldor14/open-math-agents/pull/1) (28 Nov 2026; DRAT traces covering `p in {11, 13, 17, 19, 23, 29, 31}`, e.g., `r_29(815) = 784`, `r_31(933) = 900`) and independently cross-checked via exhaustive backtracking DFS in [`erdos-142-atlas/lab/prime_thresholds/SmallPrime.py`](https://github.com/0thernes/erdos-142-atlas/tree/main/lab/prime_thresholds) (e.g., `p = 23` at `n = 509`, `2,474,409` DFS nodes verifying no `23`-AP transversal of size `<= 24`). Neither external DRAT trace archives nor the Python DFS scripts are embedded in or replayed by this repository's Lean 4 proofs, so independent inspection of the intermediate primes requires inspecting those external artifacts directly.
+- **Intermediate primes.** The [block check](#intermediate-primes-by-blocks) below is independent of the [earlier DRAT certificates by Deldor14](https://github.com/Deldor14/open-math-agents/pull/1) and the [atlas search](https://github.com/0thernes/erdos-142-atlas/tree/main/lab/prime_thresholds). These five cases remain outside the Lean kernel.
 - **Erdős Problem #142 remains OPEN.** See `CLAIMS.md`, `LIMITATIONS.md`, and `paper/main.pdf`.
+
+## Intermediate primes by blocks
+
+For $m=p(p-1)$, the interval on which residue-class rigidity first holds gives a shorter check of the threshold. [The Python replay](scripts/intermediate_primes.py) checks that every transversal of size at most $p+1$ on $[1,m+s]$ contains a complete residue class for the following starting offsets.
+
+| $p$ | $s$ | Surplus pairs | Pairs closed by the LCM test alone | $w_2(p;p+2)$ |
+|---|---|---|---|---|
+| 11 | 2 | 66 | 29 | 113 |
+| 13 | 0 | 78 | 26 | 159 |
+| 17 | 0 | 136 | 114 | 275 |
+| 19 | 0 | 171 | 77 | 345 |
+| 23 | 0 | 253 | 253 | 509 |
+
+At $p=11$ the offset matters. The twelve sites
+$10,15,26,37,44,48,59,67,70,81,92,103$ hit every 11-AP in $[1,111]$ and contain no complete class. The replay checks this witness too.
+
+**Why one offset suffices.** Apply rigidity in every translate of the checked interval inside $[1,m+3]$. Two distinct classes in the original coordinates would require at least $2(p-1)>p+1$ sites. The same class therefore occurs throughout, and the windows cover the interval. Each of the three step-$p$ progressions starting at 1, 2 and 3 needs a hit. The full class contributes either $p$ sites and meets one of these progressions or $p-1$ sites and meets none. Both require at least $p+2$ hits in total. At $m+2$ the multiples of $p$ together with $m+1,m+2$ suffice.
+
+**What the replay exhausts.** A counterexample can be padded to $p+1$ sites while reserving one hole per class. Each of the first $p-1$ blocks of length $p$ needs a hit, leaving two surplus hits, possibly in the same block or in the tail. For each pair of surplus blocks the checker grows singleton runs a block at a time, rejecting a word as soon as it misses an internal progression. It tries all subsets of the prescribed size in the other blocks. One bit per progression records a hit and one bit per class records a hole. If an unmet requirement cannot be met by any later block, the current choice must meet it.
+
+**The LCM cut.** Suppose a longest singleton run has constant residue. Consider the nearest missing site of that class on either side, in block $k$. Let $B$ be the distance in blocks to the far end of the run. For each $1\le d\le B<p$, the $p$-AP from the missing site towards the run stays within these blocks. Its other sites avoid the class since $p$ is prime. The step must therefore divide a distance to an off-class hit. There is one ordinary hit at distance below $p$ if $k$ is a full block. Each surplus hit in a block $b$ between the run and $k$ inclusive gives one more distance below $(|k-b|+1)p$.
+
+Assigning each step to one of these distances forces the LCM of its assigned steps below the corresponding bound. If no assignment works for any $k$, a constant word forces a complete class. At 23 this already eliminates every profile. [The replay table](audit_artifacts/intermediate_primes.json) gives one-based lower witnesses and the remaining search node counts. Entry `nodes[x][y-x]` corresponds to zero-based surplus blocks $x\le y$. A zero means the run and LCM checks suffice. The replay recomputes every entry before comparing the table.
