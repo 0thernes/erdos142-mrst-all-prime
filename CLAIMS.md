@@ -9,5 +9,5 @@
 | C5 | Exact extremal minimal transversal counts `p`, `1+p(p-1)`, `2p+(p-2)p^2` for all primes `p >= 29` | 5 Lean 4 kernels + Python oracle | `MRST.Palomar.mrst_exact_extremal_counts_ge_29` | VERIFIED |
 | C6 | Pure-kernel `w_2(5; 7) = 23` and `w_2(7; 9) = 45` | 5 Lean 4 kernels (`BlockCert`) + `p=5` brute-force oracle | `MRST.Palomar.mrst_small_primes_5_and_7_exact` | VERIFIED |
 | C7 | Explicit non-class minimal transversals at `(5,1), (5,2), (7,2)` | 5 Lean 4 kernels + Python oracle | `MRST.Palomar.mrst_small_prime_nonclass_exceptions` | VERIFIED |
-| C8 | Intermediate finite primes `p in {11, 13, 17, 19, 23}` | External DRAT (Deldor14 PR #1 & CaDiCaL+Rust `drat_check.rs`) | Cited externally (NOT in Lean kernel) | EXTERNAL |
+| C8 | MRST thresholds for `p in {11, 13, 17, 19, 23}` | Exact Python block and LCM replay | `scripts/intermediate_primes.py` and `audit_artifacts/intermediate_primes.json` | VERIFIED IN PYTHON |
 | C9 | General Erdős Problem #142 asymptotic formula for `r_k(N)` | N/A | Explicitly marked OPEN | OPEN |
