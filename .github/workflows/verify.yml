@@ -3,6 +3,7 @@ name: Informational Lean 4 & Oracle Verification
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,8 @@ jobs:
           persist-credentials: false
       - name: Install elan and pinned Lean 4.35.0
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build zero-Mathlib Lean 4 targets
         run: lake build MRST Solution VerifyAxioms
@@ -29,7 +31,9 @@ jobs:
       - name: Run independent exact Python oracle
         run: python3 scripts/oracle_verify.py
       - name: Verify SHA-256 manifest
-        run: sha256sum -c CHECKSUMS.sha256
+        run: |
+          python3 -B -O scripts/check_archive.py
+          sha256sum --strict -c CHECKSUMS.sha256
 
   sat:
     runs-on: ubuntu-latest
