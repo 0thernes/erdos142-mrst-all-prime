@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=./repo-standard.schema.json
 # Project manifest for the Build Standard for LLMs v1.2.0.
 standard: "1.2.0"
 name: "erdos142-mrst-all-prime"
@@ -65,7 +64,7 @@ items:
   A38: {status: n/a, note: "No user interface"}
   A39: {status: done}
   A40: {status: n/a, note: "Repo ships deterministic Lean 4 proofs and Python oracles; no runtime AI calls"}
-  A41: {status: n/a, note: "Version 1.0.0 archival formalization"}
+  A41: {status: n/a, note: "Version 1.1.0 research release"}
   A42: {status: done}
   A43: {status: n/a, note: "Executable examples and witnesses embedded in Challenge.lean and scripts/oracle_verify.py"}
   A44: {status: n/a, note: "Terminology defined in paper/main.tex and STATEMENT_FIDELITY.md"}
@@ -83,7 +82,7 @@ items:
   B11: {status: done}
   B12: {status: done}
   B13: {status: done}
-  B14: {status: n/a, note: "Exact mathematical equivalence checked by five independent Lean 4 kernels"}
+  B14: {status: n/a, note: "See STATEMENT_FIDELITY.md for the mathematical interpretation and local signature checks"}
   B15: {status: n/a, note: "Exact exhaustive and symbolic verification rather than randomized fuzzing"}
   B16: {status: n/a, note: "No C/C++ native binaries"}
   B17: {status: done}
@@ -114,4 +113,4 @@ items:
   B42: {status: done}
   B43: {status: done}
   B44: {status: done}
-  B45: {status: partial, note: "Not externally peer reviewed; mechanically checked across five independent Lean 4 kernels"}
+  B45: {status: partial, note: "Not externally peer reviewed; see README for the implementation groups in the historical replay"}

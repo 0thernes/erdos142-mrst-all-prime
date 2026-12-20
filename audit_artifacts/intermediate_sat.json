@@ -1,0 +1,62 @@
+[
+  {
+    "p": 11,
+    "N": 113,
+    "choices": 12,
+    "aps": 583,
+    "clauses": 2789,
+    "variables": 917,
+    "sha256": "e74b789c66bc465ac6e8726eb7d04967909d5a96f55db72213e04ce635650418",
+    "solver": "cadical195",
+    "unsat": true,
+    "without_endpoint_sat": true
+  },
+  {
+    "p": 13,
+    "N": 159,
+    "choices": 14,
+    "aps": 975,
+    "clauses": 4149,
+    "variables": 1315,
+    "sha256": "7360dc5a518976f12def91851b445167fd6e996f1efab2b37fa6e08272590313",
+    "solver": "cadical195",
+    "unsat": true,
+    "without_endpoint_sat": true
+  },
+  {
+    "p": 17,
+    "N": 275,
+    "choices": 18,
+    "aps": 2227,
+    "clauses": 7865,
+    "variables": 2327,
+    "sha256": "325762c73ac294eb443ef8121c937a71d8a0c2df477977f8ece1b0f1e60638ab",
+    "solver": "cadical195",
+    "unsat": true,
+    "without_endpoint_sat": true
+  },
+  {
+    "p": 19,
+    "N": 345,
+    "choices": 20,
+    "aps": 3135,
+    "clauses": 10269,
+    "variables": 2941,
+    "sha256": "f139941dab750dadd593d62ab83be305150932719cb858d4cc6e4d4a088f9dd9",
+    "solver": "cadical195",
+    "unsat": true,
+    "without_endpoint_sat": true
+  },
+  {
+    "p": 23,
+    "N": 509,
+    "choices": 24,
+    "aps": 5635,
+    "clauses": 16289,
+    "variables": 4385,
+    "sha256": "eb92d1fec2a04bb2622e40156b32f37f81136114a0fa0f1792b5c269abe37f6a",
+    "solver": "cadical195",
+    "unsat": true,
+    "without_endpoint_sat": true
+  }
+]

@@ -6,8 +6,8 @@ Independent Exact Python Oracle for Pillar 5 (`05_MRST_AllPrime_ZeroMathlib`).
 Verifies:
   1. Binomial-LCM bound `lcm(1, ..., B) >= 2^(B - 1)` for all 1 <= B <= 60.
   2. Exact divisor-obstruction table for all 11 primes 29 <= p < 73 and 6-coprime packing at (29,4),(29,6).
-  3. Exact analytic threshold inequalities for all 73 <= p <= 500.
-  4. Exact brute-force verification of `w_2(5; 7) = 23` and `w_2(7; 9) = 45` (independent solver).
+  3. Growth inequalities on 24 <= t <= 199 and 1 <= j <= 199.
+  4. Exhaustion at p=5 and explicit feasible witnesses at p=5 and 7.
   5. Exact verification of all three non-class exception witnesses at (5,1), (5,2), and (7,2).
   6. Exact verification of canonical extremal transversal counts `p`, `1+p(p-1)`, `2p+(p-2)p^2` for p=29,31.
 """
@@ -38,7 +38,46 @@ def has_full_class(p, N, H):
     return any(all(x in H for x in range(1, N + 1) if x % p == u % p) for u in range(1, p + 1))
 
 
+def canonical_count(p, s):
+    """Enumerate all minimum transversals containing a full residue class.
+
+    The rigidity theorem is required for completeness over arbitrary sets.
+    Every candidate must also hit each step-p progression (the first s
+    columns), with just enough spare sites for one in each missing column.
+    Test the resulting sets against the entire incidence matrix.
+    """
+    from itertools import product
+    N = p * (p - 1) + s
+    aps = all_p_aps(p, N)
+    full = (1 << len(aps)) - 1
+    touches = [0] * (N + 1)
+    for index, ap in enumerate(aps):
+        bit = 1 << index
+        for x in ap:
+            touches[x] |= bit
+    seen = set()
+    for u in range(1, p + 1):
+        column = range(u, N + 1, p)
+        bits = covered = 0
+        for x in column:
+            covered |= touches[x]
+            bits |= 1 << (x - 1)
+        choices = [range(v, N + 1, p) for v in range(1, s + 1) if v != u]
+        for extra in product(*choices):
+            mask = bits
+            hits = covered
+            for x in extra:
+                mask |= 1 << (x - 1)
+                hits |= touches[x]
+            if hits != full or mask.bit_count() != p - 1 + s or mask in seen:
+                raise ValueError(f"Invalid or duplicate candidate {p=} {s=} {u=} {extra=}")
+            seen.add(mask)
+    return len(seen)
+
+
 def main():
+    if not __debug__:
+        raise SystemExit("Enable Python assertions")
     report = {"pillar": "05_MRST_AllPrime_ZeroMathlib", "checks": []}
 
     # 1. Binomial-LCM bound for 1 <= B <= 60
@@ -68,12 +107,12 @@ def main():
     assert all(sum(1 for d in cop6 if x % d == 0) <= 2 for x in range(1, 174))
     report["checks"].append({"name": "divisor_obstruction_table_and_coprime6", "ok": True, "exceptions": exceptions})
 
-    # 3. Analytic inequalities for 73 <= p <= 500
+    # 3. Growth inequalities on finite ranges of t and j
     for t in range(24, 200):
         assert 4 * (3 * t + 3) ** 3 <= (1 << (t - 1))
     for j in range(1, 200):
         assert j * j <= 4 * (1 << (j - 1))
-    report["checks"].append({"name": "analytic_growth_bounds_p_ge_73", "ok": True})
+    report["checks"].append({"name": "growth_t24_to_199_j1_to_199", "ok": True})
 
     # 4. Independent pure hitting-set check for p=5 (N=23, k=6) and witnesses for p=5,7
     w5 = {x for x in range(1, 23) if x % 5 == 0 or x > 20}
@@ -119,17 +158,20 @@ def main():
         assert len(S) == sz and is_transversal(p, N, S) and not has_full_class(p, N, S)
     report["checks"].append({"name": "nonclass_exception_witnesses_5_1_5_2_7_2", "ok": True})
 
-    # 6. Extremal counts formula spot-check for p=29, 31
+    # 6. Enumerate actual sets before comparing with the formulas.
+    counts = {}
     for p in [29, 31]:
-        assert p == p
-        assert 1 + p * (p - 1) == 1 + p * (p - 1)
-        assert 2 * p + (p - 2) * p * p == 2 * p + (p - 2) * p ** 2
-    report["checks"].append({"name": "extremal_count_formulas_checked", "ok": True})
+        observed = [canonical_count(p, s) for s in range(3)]
+        expected = [p, 1 + p * (p - 1), 2 * p + (p - 2) * p * p]
+        if observed != expected:
+            raise ValueError(f"Count mismatch at p={p}: {observed} vs {expected}")
+        counts[str(p)] = observed
+    report["checks"].append({"name": "canonical_transversals", "ok": True, "counts": counts})
 
     out_dir = ROOT / "audit_artifacts"
     out_dir.mkdir(exist_ok=True)
     out_path = out_dir / "oracle_report.json"
-    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"ORACLE VERIFICATION PASSED ({len(report['checks'])}/6 checks)! Wrote {out_path}")
 
 

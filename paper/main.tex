@@ -30,8 +30,8 @@
 
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, Washington, USA}
-\email{0\_0@0thernes.art}
-\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \href{https://github.com/0thernes/erdos142-mrst-all-prime}{0thernes/erdos142-mrst-all-prime}. Version 1.0.0 (15 December 2026). \emph{Not peer reviewed.} AI-assisted formalization and mathematical research disclosure: large language models assisted in proof engineering, Lean~4 formalization, decision-tree certificate generation for $p \in \{5, 7\}$, and manuscript typesetting; all seven headline declarations were independently kernel-checked across five distinct Lean~4 verifiers (\texttt{lean}, \texttt{leanchecker}, \texttt{leanchecker-paranoid}, \texttt{con-leche --verified}, \texttt{con-ron --verified}, and \texttt{nanoda\_bin}) with zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero \texttt{bv\_decide}, and strictly standard axioms. Licensed under Apache-2.0.}
+
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \href{https://github.com/0thernes/erdos142-mrst-all-prime}{0thernes/erdos142-mrst-all-prime}. Version 1.1.0 (20 December 2026). Unrefereed. Language models assisted with proof engineering, Lean formalization, certificate generation and typesetting. Licensed under Apache-2.0.}
 
 \subjclass[2020]{05D10, 11B25, 05C65, 03B35, 68V15}
 \keywords{Mixed van der Waerden numbers, MRST Conjecture 4.2, $p$-AP transversals, residue-class rigidity, Erd\H{o}s Problem \#142, Lean 4 formalization}
@@ -41,7 +41,7 @@
 \begin{abstract}
 Let $w_2(p;\,q)$ denote the two-color mixed van der Waerden number: the least integer $N$ such that every red--blue coloring of $[1, N]$ contains either a red $p$-term arithmetic progression ($p$-AP) or a blue $q$-element subset. Equivalently, $w_2(p;\,q) = N$ if and only if the minimum $p$-AP transversal number $\tau_p(N-1) \le q - 1$ while $\tau_p(N) \ge q$, or in terms of Erd\H{o}s--Tur\'an extremal numbers, $r_p(N-1) \ge N - q$ while $r_p(N) \le N - q$. Maran, Reddy, Sharma, and Tripathi~(2018) proved $m + 3 \le w_2(p;\,p+2) \le m + 5$ for every prime $p > 3$ (where $m := p(p-1)$) and conjectured in Conjecture~4.2 that $w_2(p;\,p+2) = p(p-1) + 3$ identically.
 
-We present the first 100\% end-to-end, zero-Mathlib Lean~4.35.0 formal proof of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal transversal counts for \emph{all} primes $p \ge 29$, closing the end-to-end assembly gap left between partial component lemmas and prose reductions in prior work. Specifically, inside the pure Lean~4 kernel we prove for every prime $p \ge 29$: (i)~every $p$-AP transversal $H \subseteq [1, m+s]$ ($0 \le s \le 3$) of size at most $p + 1$ contains an entire residue class modulo~$p$; (ii)~$w_2(p;\,p+2) = p(p-1) + 3$, $\tau_p(m+s) = p - 1 + s$ ($0 \le s \le 3$), and $r_p(m+2) = r_p(m+3) = (p-1)^2$; and (iii)~the exact numbers of minimal $p$-AP transversals on $[1, m+s]$ for $s = 0, 1, 2$ are $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$, respectively. We further certify $w_2(5;\,7) = 23$ and $w_2(7;\,9) = 45$ inside the Lean kernel via pure-kernel \texttt{BlockCert} decision-tree refutations ($854$ and $4{,}906$ DFS nodes, zero SAT/DRAT), alongside explicit non-class minimal transversal witnesses at $(5,1)$, $(5,2)$, and $(7,2)$. The five intermediate finite primes $p \in \{11, 13, 17, 19, 23\}$ are certified externally by Deldor14's DRAT traces ($p \le 31$, November~2026) and independent Rust DRAT verification, and are explicitly separated from our Lean-kernel boundary. All seven Palomar targets pass five independent Lean~4 kernels (\texttt{con-leche}/\texttt{con-ron} $59{,}389$ decls; \texttt{nanoda\_bin} $60{,}822$ decls). Erd\H{o}s Problem~\#142 itself remains open.
+We present an end-to-end, zero-Mathlib Lean~4.35.0 formal proof of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal transversal counts for \emph{all} primes $p \ge 29$, closing the end-to-end assembly gap left between partial component lemmas and prose reductions in prior work. Specifically, inside the pure Lean~4 kernel we prove for every prime $p \ge 29$ that (i)~every $p$-AP transversal $H \subseteq [1, m+s]$ ($0 \le s \le 3$) of size at most $p + 1$ contains an entire residue class modulo~$p$; (ii)~$w_2(p;\,p+2) = p(p-1) + 3$, $\tau_p(m+s) = p - 1 + s$ ($0 \le s \le 3$), and $r_p(m+2) = r_p(m+3) = (p-1)^2$; and (iii)~the exact numbers of minimum $p$-AP transversals on $[1, m+s]$ for $s = 0, 1, 2$ are $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$, respectively. We further certify $w_2(5;\,7) = 23$ and $w_2(7;\,9) = 45$ inside the Lean kernel via pure-kernel \texttt{BlockCert} decision-tree refutations ($854$ and $4{,}906$ DFS nodes, zero SAT/DRAT), alongside explicit non-class minimum transversal witnesses at $(5,1)$, $(5,2)$, and $(7,2)$. We check the five remaining prime cases with an explicit SAT encoding outside Lean. Erd\H{o}s Problem~\#142 remains open.
 \end{abstract}
 
 \maketitle
@@ -62,7 +62,7 @@ Let $p$ be a prime and set $m := p(p-1)$. Because $[1, m]$ partitions into $p-1$
 
 Related square-root scale AP-hitting rigidity was independently studied by Korsky~\cite{Korsky2026}. On the finite computational side, Deldor14~\cite{Deldor14PR1} produced replayable DRAT unsatisfiability certificates for $p \in \{11, 13, 17, 19, 23, 29, 31\}$ (e.g.\ $r_{29}(815) = 784$, $r_{31}(933) = 900$), and prior exploratory work in \texttt{erdos-142-atlas} paired an analytic all-prime proof ($p \ge 29$) with standalone Rust DRAT verification ($p \le 23$) and partial Lean component lemmas that explicitly left the longest-run extraction, missing-point reduction, and full assembly outside Lean.
 
-The contribution of this paper is the \emph{first 100\% end-to-end, zero-Mathlib Lean~4.35.0 proof} of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal counts for \emph{all} primes $p \ge 29$, together with pure-kernel decision-tree certificates for $p \in \{5, 7\}$ and explicit non-class witnesses at $(5,1)$, $(5,2)$, and $(7,2)$.
+The contribution of this paper is an \emph{end-to-end, zero-Mathlib Lean~4.35.0 proof} of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal counts for \emph{all} primes $p \ge 29$, together with pure-kernel decision-tree certificates for $p \in \{5, 7\}$ and explicit non-class witnesses at $(5,1)$, $(5,2)$, and $(7,2)$.
 
 \subsection{Statement of Main Theorems}
 
@@ -96,7 +96,7 @@ All seven theorems below are declared in the zero-import file \texttt{Challenge.
 \end{theorem}
 
 \begin{theorem}[Exact Extremal Transversal Enumeration for All Primes $p \ge 29$]\label{thm:counts}
-(\texttt{mrst\_\allowbreak exact\_\allowbreak extremal\_\allowbreak counts\_\allowbreak ge\_29}.) For every prime $p \ge 29$, the explicit constructive catalog \texttt{minTransversalChar p s} enumerates without duplicates \emph{every} minimal $p$-AP transversal of $[1, p(p-1)+s]$ of size $p - 1 + s$ for $s \in \{0, 1, 2\}$, yielding exact counts:
+(\texttt{mrst\_\allowbreak exact\_\allowbreak extremal\_\allowbreak counts\_\allowbreak ge\_29}.) For every prime $p \ge 29$, the explicit constructive catalog \texttt{minTransversalChar p s} enumerates without duplicates \emph{every} minimum $p$-AP transversal of $[1, p(p-1)+s]$ of size $p - 1 + s$ for $s \in \{0, 1, 2\}$, yielding exact counts:
 \[
   \#\mathcal{M}_p(0) \;=\; p,
   \qquad
@@ -110,7 +110,7 @@ All seven theorems below are declared in the zero-import file \texttt{Challenge.
 In \texttt{Solution.lean} (\texttt{mrst\_\allowbreak small\_\allowbreak primes\_\allowbreak 5\_and\_\allowbreak 7\_exact} and \texttt{mrst\_\allowbreak small\_\allowbreak prime\_\allowbreak nonclass\_\allowbreak exceptions}):
 \begin{enumerate}
   \item $w_2(5;\,7) = 23$ and $w_2(7;\,9) = 45$, proved inside the Lean~4 kernel via verified \texttt{BlockCert} decision trees ($854$ and $4{,}906$ DFS nodes respectively, zero SAT or DRAT).
-  \item Complete residue-class rigidity fails at $(5,1)$, $(5,2)$, and $(7,2)$, witnessed explicitly by the minimal $p$-AP transversals $\{5,6,7,12,17\}$ on $[1,21]$ ($p=5$), $\{1,6,11,16,17,18\}$ on $[1,22]$ ($p=5$), and $\{7,14,21,28,35,36,37,38\}$ on $[1,44]$ ($p=7$), none of which contains a full residue class modulo~$p$.
+  \item Complete residue-class rigidity fails at $(5,1)$, $(5,2)$, and $(7,2)$, witnessed explicitly by the minimum $p$-AP transversals $\{5,6,7,12,17\}$ on $[1,21]$ ($p=5$), $\{1,6,11,16,17,18\}$ on $[1,22]$ ($p=5$), and $\{7,14,21,28,35,36,37,38\}$ on $[1,44]$ ($p=7$), none of which contains a full residue class modulo~$p$.
 \end{enumerate}
 \end{theorem}
 
@@ -159,7 +159,7 @@ Writing the absolute distances from $x^*$ to the at most three blocking points o
 Once Theorem~\ref{thm:rigidity} guarantees a full residue class $u \pmod{p}$ inside $H \subseteq [1, m + s]$:
 \begin{itemize}
   \item At $s = 3$, the full class $u \pmod{p}$ already uses $p$ points if $u \in \{1, 2, 3\}$ (leaving $p - 1$ points for $u \ge 4$). If $u \in \{1, 2, 3\}$, the remaining two sites in $\{m+1, m+2, m+3\} \setminus \{m + u\}$ each form $p$-APs of step~$p$ disjoint from $u \pmod{p}$, forcing at least $2$ extra points (total $\ge p + 2$). If $u \ge 4$, all three top sites $m+1, m+2, m+3$ lie in distinct classes $\neq u \pmod{p}$ and each sits at the top of a disjoint step-$p$ $p$-AP, forcing at least $3$ extra points (total $\ge (p - 1) + 3 = p + 2$). Thus $\tau_p(m + 3) \ge p + 2$, proving $w_2(p;\,p+2) = p(p-1) + 3$ and $r_p(m+2) = r_p(m+3) = (p-1)^2$ (Theorem~\ref{thm:mrst}).
-  \item For $s \in \{0, 1, 2\}$, classifying minimal transversals by whether $u \le s$ (size $p$ from the full class, plus $s - 1$ independent column choices of $p$ sites each) or $u > s$ (size $p - 1$ from the full class, plus $s$ independent column choices of $p$ sites each) gives a constructive, duplicate-free enumeration \texttt{minTransversalChar p s} of exact cardinality $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$ (Theorem~\ref{thm:counts}).
+  \item For $s \in \{0, 1, 2\}$, classifying minimum transversals by whether $u \le s$ (size $p$ from the full class, plus $s - 1$ independent column choices of $p$ sites each) or $u > s$ (size $p - 1$ from the full class, plus $s$ independent column choices of $p$ sites each) gives a constructive, duplicate-free enumeration \texttt{minTransversalChar p s} of exact cardinality $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$ (Theorem~\ref{thm:counts}).
 \end{itemize}
 
 \section{Pure-Kernel \texorpdfstring{\texttt{BlockCert}}{BlockCert} Refutations for \texorpdfstring{$p \in \{5, 7\}$}{p in {5, 7}}}\label{sec:small-primes}
@@ -171,46 +171,88 @@ For $p \in \{5, 7\}$, complete residue-class rigidity fails (witnessed by \textt
   \item A 40-line soundness theorem \texttt{BlockCert.sound} proves that any verified \texttt{BlockCert} eliminates all transversals matching its block profile. Using structural recursion (\texttt{chooseKGo}) for instant kernel reduction, our explicit certificates refute all $15$ profiles for $p = 5$ ($854$ DFS nodes, building in $4.0\,\mathrm{s}$) and all $28$ profiles for $p = 7$ ($4{,}906$ DFS nodes, building in $56\,\mathrm{s}$).
 \end{enumerate}
 
-\section{Multi-Kernel Verification and Independent Oracle Audit}\label{sec:audit}
+\section{Formal and computational evidence}\label{sec:audit}
 
-The formalization (\texttt{05\_MRST\_\allowbreak AllPrime\_\allowbreak ZeroMathlib/}) comprises eight library modules under \texttt{MRST/} (\texttt{Core.lean}, \texttt{DivisorObstruction.lean}, \texttt{RunRigidity.lean}, \texttt{SmallPrimesCore.lean}, \texttt{SmallPrimesCert5.lean}, \texttt{SmallPrimesCert7.lean}, \texttt{SmallPrimes.lean}, \texttt{MainTheorem.lean}) plus \texttt{MRST.lean}, \texttt{Challenge.lean}, \texttt{Solution.lean}, and \texttt{VerifyAxioms.lean}, with zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{bv\_decide}. All seven targets pass five independent Lean~4.35.0 kernel verifiers and a $6$-check exact Python oracle.
+The eight library modules under \texttt{MRST/} supply the proofs used by
+\texttt{Solution.lean}. This build uses Lean~4.35.0 without Mathlib.
+The seven targets cover the general theory for $p\ge29$ and the
+certificates and witnesses for 5 and 7. The corresponding
+\texttt{Challenge.lean} file contains seven intentional statement
+placeholders. The proof modules do not import them.
+The repository compares complete declaration headers, including the
+local definition of $m$, and checks all seven printed dependency lists
+against propositional extensionality, classical choice and quotient
+soundness. A textual comparison alone cannot establish agreement after
+elaboration in different environments.
 
-\FloatBarrier
+The archived execution log lists six successful modes. The compiler
+and two fresh replay modes share Lean's kernel. The other three
+executions used \texttt{con-leche}, \texttt{con-ron} and
+\texttt{nanoda\_bin}. An invocation of \texttt{lean4lean} was
+unsuccessful. The log records a historical test of a proof revision.
+The separate Python oracle checks bounded instances. In particular,
+it enumerates the transversals containing a full class at 29 and 31,
+tests every candidate against the progressions, and compares the
+resulting counts with the formulas. Exhaustiveness over arbitrary
+minimum transversals depends on the rigidity theorem.
+
+\subsection{Five finite SAT checks}
+
+For each prime in Table~\ref{tab:sat}, write $n=p(p-1)+3$. Introduce
+a Boolean variable for each integer in $[1,n]$ and require one positive
+clause for each nonconstant $p$-term progression. A true variable
+marks a site of the transversal.
+
+Partition the first $m=p(p-1)$ sites into $p-1$ consecutive blocks
+of length $p$. Each contains at least one hit. In a block, count
+a hit as surplus exactly when an earlier site in that block was
+already marked. Equivalence clauses for prefix disjunctions and
+conjunctions implement this rule. Together with all hits on the
+last three sites the surplus totals $|H|-(p-1)$. A sequential
+counter limiting it to two therefore enforces $|H|\le p+1$. The
+second partition, by residues modulo $p-1$, gives a redundant
+counter with the same property. Its $p-1$ blocks are progressions
+of length $p$ and difference $p-1$.
+
 \begin{table}[htbp]
 \centering
-\caption{Independent multi-kernel verification and exact Python oracle audit for Pillar~5 (\texttt{05\_MRST\_AllPrime\_ZeroMathlib}, 7/7 Palomar targets).}
-\label{tab:six-kernel-p5}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llcc@{}}
+\caption{CaDiCaL decisions outside Lean. The last column uses the
+same counters after dropping progression clauses through $n$.}
+\label{tab:sat}
+\begin{tabular}{@{}rrrrll@{}}
 \toprule
-Verifier / Audit Stage & Scope & Status & Time (s) \\
+$p$ & $n$ & Budget & Progressions & Full & Shorter \\
 \midrule
-1. Lean 4.35.0 (\texttt{lake build}) & \texttt{MRST}, \texttt{Solution}, \texttt{VerifyAxioms} (15 jobs) & PASS & 0.21 \\
-1b. Verbatim \texttt{\#print axioms} & Strictly $\subseteq$ \texttt{[propext, Classical.choice, Quot.sound]} & PASS & 0.52 \\
-Static Hygiene Scan & 10 proof files; zero banned tokens / \texttt{bv\_decide} & PASS & 0.00 \\
-2. \texttt{leanchecker --fresh} & Fresh kernel re-check of \texttt{Solution} & PASS & 81.36 \\
-3. \texttt{leanchecker-paranoid} & Paranoid fresh re-check of \texttt{Solution} & PASS & 100.60 \\
-4. \texttt{lean4lean --fresh} & Incompat.\ header on 4.35.0 \texttt{module} \texttt{.olean} & N/A & 0.54 \\
-5a. \texttt{leanexport} & Full export of \texttt{Solution} ($389.6\,\mathrm{MB}$) & PASS & 15.16 \\
-5b. \texttt{con-leche --verified} & Independent Rocq-extracted kernel ($59{,}389$ decls) & PASS & 16.99 \\
-6. \texttt{con-ron --verified} & Independent Rust kernel ($59{,}389$ decls) & PASS & 11.99 \\
-7. \texttt{nanoda\_bin} & Independent Rust kernel ($60{,}822$ decls) & PASS & 74.84 \\
-8. Palomar Signature Match & Byte-exact \texttt{Challenge.lean} vs.\ \texttt{Solution.lean} & 7/7 PASS & 0.00 \\
-9. Live Negative Tamper Test & False $w_2(5;\,7) \le 22$ rejected by kernel & PASS & 0.00 \\
-10. Exact Python Oracle & LCM $1..60$, divisor table, $p=5$ brute force, counts & 6/6 PASS & $<$1.0 \\
+11 & 113 & 12 & 583 & UNSAT & SAT \\
+13 & 159 & 14 & 975 & UNSAT & SAT \\
+17 & 275 & 18 & 2227 & UNSAT & SAT \\
+19 & 345 & 20 & 3135 & UNSAT & SAT \\
+23 & 509 & 24 & 5635 & UNSAT & SAT \\
 \bottomrule
 \end{tabular}
 \end{table}
-\FloatBarrier
 
-\section{Honest Verification Boundaries and Attribution}
+On $[1,n-1]$ the set consisting of $1,2$ and the multiples of $p$
+from $p$ through $m$ gives an explicit transversal. The script checks
+each progression directly. Alternatively, a step coprime to $p$
+visits all residues and a step divisible by $p$ must equal $p$,
+with initial site 1 or 2. The full-interval exclusions rely on
+the SAT encoding and the solver. The saved clause digests permit
+reproduction but do not certify unsatisfiability on their own.
+These computations are separate from the earlier DRAT work
+of Deldor14~\cite{Deldor14PR1}.
 
-\begin{enumerate}
-  \item \emph{Exact Lean-kernel scope vs.\ external finite DRAT certificates.} Our Lean~4.35.0 formalization proves MRST Conjecture~4.2, complete residue-class rigidity, and exact extremal counts \emph{unconditionally for all primes $p \ge 29$}, plus pure-kernel proofs of $w_2(5;\,7) = 23$ and $w_2(7;\,9) = 45$. The five intermediate primes $p \in \{11, 13, 17, 19, 23\}$ are \emph{not} proved inside our Lean~4 kernel; they are certified externally by Deldor14's replayable DRAT certificates ($p \in \{11, 13, 17, 19, 23, 29, 31\}$, November~2026)~\cite{Deldor14PR1} and independently by CaDiCaL~1.9.5 + standalone Rust RUP/RAT checking (\texttt{drat\_check.rs}) in \texttt{erdos-142-atlas}. Replaying those five finite DRAT traces inside Lean~4 (without \texttt{bv\_decide}) remains a clean engineering follow-up to close $p \ge 5$ inside a single Lean kernel.
-  \item \emph{Status of Erd\H{o}s Problem \#142.} Resolving the prime mixed van der Waerden threshold $w_2(p;\,p+2) = p(p-1)+3$ determines the exact boundary value $r_p(p(p-1)+3) = (p-1)^2$; Erd\H{o}s Problem~\#142 on the general asymptotic formula for $r_k(N)$~\cite{BloomErdos142} remains open.
-  \item \emph{Third-party verifier compatibility.} Bundled \texttt{lean4lean} returns \texttt{incompatible header} on Lean~4.35.0 \texttt{module} \texttt{.olean} files and is recorded honestly as \texttt{N/A}; all five other independent kernel verifiers pass completely.
-\end{enumerate}
+\section{Remaining scope}
+
+Separate Lean projects cover the cases
+\href{https://github.com/0thernes/erdos-142-atlas/tree/ffd3fb677f8b5767dbc4d68e6c9b45543b4ea30b/lab/prime_thresholds/kernel11}{11}
+and \href{https://github.com/0thernes/erdos-142-frontier-dossier/tree/82b67606efc5227a2dd0c9c1ce645b47776ecdba/lab/prime_thresholds/kernel13}{13}.
+A single proof using only the stated foundational axioms would also
+need the exclusions at 17, 19 and 23. A transversal of at most
+$p+1$ sites on the full interval would contradict the corresponding
+threshold. The progression length here grows with $p$.
+The fixed-length asymptotic formula of Erd\H{o}s
+Problem~\#142~\cite{BloomErdos142} remains open.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

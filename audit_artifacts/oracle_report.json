@@ -22,7 +22,7 @@
       ]
     },
     {
-      "name": "analytic_growth_bounds_p_ge_73",
+      "name": "growth_t24_to_199_j1_to_199",
       "ok": true
     },
     {
@@ -35,8 +35,20 @@
       "ok": true
     },
     {
-      "name": "extremal_count_formulas_checked",
-      "ok": true
+      "name": "canonical_transversals",
+      "ok": true,
+      "counts": {
+        "29": [
+          29,
+          813,
+          22765
+        ],
+        "31": [
+          31,
+          931,
+          27931
+        ]
+      }
     }
   ]
 }

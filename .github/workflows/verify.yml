@@ -5,20 +5,39 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Install elan and pinned Lean 4.35.0
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build zero-Mathlib Lean 4 targets
         run: lake build MRST Solution VerifyAxioms
-      - name: Audit axioms verbatim
-        run: lake env lean VerifyAxioms.lean
+      - name: Verify seven complete headers, fresh axioms and negative controls
+        run: |
+          lake env lean VerifyAxioms.lean > fresh.txt
+          cat fresh.txt
+          python3 scripts/check_targets.py fresh.txt
       - name: Run independent exact Python oracle
         run: python3 scripts/oracle_verify.py
       - name: Verify SHA-256 manifest
         run: sha256sum -c CHECKSUMS.sha256
+
+  sat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 -m pip install python-sat==1.9.dev25
+      - run: python3 scripts/check_intermediate_sat.py

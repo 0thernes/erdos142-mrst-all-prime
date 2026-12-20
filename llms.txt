@@ -3,7 +3,7 @@
 > End-to-end zero-Mathlib Lean 4.35.0 proof of MRST Conjecture 4.2 (`w_2(p; p+2) = p(p-1) + 3`), complete residue-class rigidity, and exact extremal transversal counts for all primes `p >= 29`, plus pure-kernel `BlockCert` refutations for `p = 5, 7`.
 
 ## Documentation
-- [README.md](README.md): Overview, Palomar targets, and five-kernel audit summary
+- [README.md](README.md): Overview, Palomar targets, and historical replay summary and finite SAT checks
 - [STATEMENT_FIDELITY.md](STATEMENT_FIDELITY.md): Exact mapping from mathematical definitions to `Challenge.lean`
 - [CLAIMS.md](CLAIMS.md): Claim-by-claim evidence ledger
 - [LIMITATIONS.md](LIMITATIONS.md): Trust boundaries and falsification criteria
