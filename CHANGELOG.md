@@ -2,7 +2,7 @@
 
 ## Unreleased metadata correction
 
-The [v1.1.0 source](https://github.com/0thernes/erdos142-mrst-all-prime/tree/f496076d198637ec41c3f5f8b48aeb3c065f3357) retained a 1.0.0 Zenodo template. The working template now uses the version and issue date in the citation. The five intermediate primes use separate SAT evidence. The earlier kernel count combined related execution modes. This change leaves previous deposits, tags, manuscripts and Lean sources intact. When citing the corrections on main include the Git commit.
+The [v1.1.0 source](https://github.com/0thernes/erdos142-mrst-all-prime/tree/f496076d198637ec41c3f5f8b48aeb3c065f3357) retained a 1.0.0 Zenodo template. The working template now uses the version and issue date in the citation. The five intermediate primes use separate SAT evidence. The earlier kernel count combined related execution modes. `formalization.yaml` now records those in-repository SAT checks and keeps the five cases outside the Lean kernel. This change leaves previous deposits, tags, manuscripts and Lean sources intact. When citing the corrections on main include the Git commit.
 
 After a clean checkout, run the following with Python 3.11 or later. The checker validates the release fields, the complete tracked inventory, and the Git blob digests. It rejects missing, duplicate and altered entries. See the [Zenodo documentation](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/) for the template's precedence over CITATION.cff.
 

@@ -1,11 +1,11 @@
-# Content identifiers of Git blobs in version 1.1.0. No assertion of archival ingestion.
+# Content identifiers of Git blobs in the working tree. No assertion of archival ingestion.
 swh:1:cnt:801a48e1906eaba92ee805791df9ee6eeb11e8d4  .editorconfig
 swh:1:cnt:c4a67d46b583697e8ef7ed030ca0f047d55976f7  .gitattributes
-swh:1:cnt:6c23c1808f3259e8b42e429191b12440a0b42419  .github/workflows/verify.yml
+swh:1:cnt:002b5a7d791f9434a07eb9d4c957388c0f492ba5  .github/workflows/verify.yml
 swh:1:cnt:9b57cd0c8d94359cabc36c715d8b8e6df466cba0  .gitignore
-swh:1:cnt:67bb18357b5cfe2dfaf28b81a3d95c5810d16759  .zenodo.json
+swh:1:cnt:174b94fc730bea835e00035a4088cc9efb6d7e70  .zenodo.json
 swh:1:cnt:e3a01c00044234ad19624faabc8e11a310de9023  AGENTS.md
-swh:1:cnt:905a09ad2848f4c12072ed75e58f1cfbe75b374b  CHANGELOG.md
+swh:1:cnt:bc5dc8c2ad4fbb0dd9a467b0cfdf66aa1056ef7f  CHANGELOG.md
 swh:1:cnt:b515e801781e2d8d7091c425d3bf3f6876c57959  CITATION.cff
 swh:1:cnt:2b729c56a1b0d79b50d117ece6dc4d5a585af5a1  CLAIMS.md
 swh:1:cnt:43c994c2d3617f947bcb5adf1933e21dabe46bb5  CLAUDE.md
@@ -39,7 +39,7 @@ swh:1:cnt:c73ed0d425da32e3af7c69239c1b4bb8c0f1208e  audit_artifacts/oracle_repor
 swh:1:cnt:2364fbf69220efab238df2bc37de528e35acf33b  audit_artifacts/six_kernel_report.json
 swh:1:cnt:a62ab80ef6c6cc4d79381461bfe18b7480265d47  audit_artifacts/verify_axioms_output.txt
 swh:1:cnt:680f5f12f49ec2036594d08bcd03509101adca35  comparator.json
-swh:1:cnt:dec37f48cd6180c0be26bd56f2bd003c6bee0591  formalization.yaml
+swh:1:cnt:280f14f01fa079aa04389deeead3204b2fd728d6  formalization.yaml
 swh:1:cnt:473416e8ac657d42d9470c638a6923ee71f0d7c2  lake-manifest.json
 swh:1:cnt:27477e4ba03b93475e1aaa9a5b5e5dfaf2336e1d  lakefile.toml
 swh:1:cnt:a6aff065db2882c535684f8c5bcd4f16e9a23915  lean-toolchain
@@ -50,6 +50,7 @@ swh:1:cnt:fc9cd560398baf37465cd751e195368c260d41bd  paper/main.pdf
 swh:1:cnt:e2fc728901570892f7d7b057865a81d4bccdc7ff  paper/main.tex
 swh:1:cnt:b681660d68da99f6e883a2ed7136f71ad8ef84ed  paper/refs.bib
 swh:1:cnt:bf42afa85fa2855ed12a9c273a4c7be66711dffd  repo.yaml
+swh:1:cnt:9f086a0c7c07db8d07e082d913b663e4e972eb4f  scripts/check_archive.py
 swh:1:cnt:d554500393f62e71a0baeaebbeeee887acc19e6d  scripts/check_intermediate_sat.py
 swh:1:cnt:2927f790aa18d66934aabfbc1685506ae675682d  scripts/check_targets.py
 swh:1:cnt:e8fff10a0d30bad1951ffc67a3d2bf5566e2ca49  scripts/intermediate_sat.py
