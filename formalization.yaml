@@ -3,7 +3,7 @@
 version: v0.4
 project:
   name: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 29 and Kernel-Verified Small Primes p = 5, 7'
-  description: 'Self-contained zero-Mathlib Lean 4.35.0 proof (no exhaustive formalization-priority search claimed) of seven Palomar-selected results on MRST Conjecture 4.2: (1) binomial-LCM bound 2^(B-1) <= M; (2) all-prime divisor obstruction (for prime p >= 29, p-3 <= 3L, 1 <= j <= p-L, 1 <= a < p, 1 <= b,c < jp, and c = 1 or p-1 <= 2L+j, a single positive d <= L+j-1 divides none of a, b, c); (3) complete residue-class rigidity (for prime p >= 29 and 0 <= s <= 3, every p-AP transversal of size <= p+1 on [1, p(p-1)+s] contains a full residue class mod p); (4) MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1)+3, tau_p(m+s) = p-1+s, r_p(m+2) = r_p(m+3) = (p-1)^2) for all primes p >= 29; (5) exact counts p, 1+p(p-1), and 2p+(p-2)p^2 of distinct minimum p-AP transversals for offsets s = 0, 1, and 2 in [1, p(p-1)+s], respectively; (6) pure-kernel BlockCert refutations for p = 5 (854 DFS nodes) and p = 7 (4,906 DFS nodes); and (7) explicit non-class minimal transversal witnesses at (5,1), (5,2), and (7,2). Intermediate finite primes {11, 13, 17, 19, 23} lie outside the Lean kernel and are referenced externally via Deldor14/open-math-agents PR #1 (DRAT traces for p <= 31) and erdos-142-atlas/lab/prime_thresholds/SmallPrime.py (exhaustive DFS).'
+  description: 'Self-contained zero-Mathlib Lean 4.35.0 proof (no exhaustive formalization-priority search claimed) of seven Palomar-selected results on MRST Conjecture 4.2: (1) binomial-LCM bound 2^(B-1) <= M; (2) all-prime divisor obstruction (for prime p >= 29, p-3 <= 3L, 1 <= j <= p-L, 1 <= a < p, 1 <= b,c < jp, and c = 1 or p-1 <= 2L+j, a single positive d <= L+j-1 divides none of a, b, c); (3) complete residue-class rigidity (for prime p >= 29 and 0 <= s <= 3, every p-AP transversal of size <= p+1 on [1, p(p-1)+s] contains a full residue class mod p); (4) MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1)+3, tau_p(m+s) = p-1+s, r_p(m+2) = r_p(m+3) = (p-1)^2) for all primes p >= 29; (5) exact counts p, 1+p(p-1), and 2p+(p-2)p^2 of distinct minimum p-AP transversals for offsets s = 0, 1, and 2 in [1, p(p-1)+s], respectively; (6) pure-kernel BlockCert refutations for p = 5 (854 DFS nodes) and p = 7 (4,906 DFS nodes); and (7) explicit non-class minimal transversal witnesses at (5,1), (5,2), and (7,2). Intermediate finite primes {11, 13, 17, 19, 23} lie outside the Lean kernel. This repository records separate CaDiCaL SAT checks and endpoint witnesses for those five cases. The earlier external DRAT traces remain a comparison citation only.'
   authors:
   - Alexander Stephen Donahue
   responsible_maintainers:
@@ -43,7 +43,7 @@ sources:
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: '7 Palomar-isolated zero-Mathlib Lean 4.35.0 theorem proofs in Solution.lean (discharging the 7 deliberate sorry placeholders in zero-import Challenge.lean) covering all primes p >= 29 plus pure-kernel p = 5 and p = 7. Intermediate finite primes p in {11, 13, 17, 19, 23} are NOT formalized in Lean and rely on external artifacts (Deldor14/open-math-agents PR #1 DRAT traces for p <= 31 and erdos-142-atlas/lab/prime_thresholds/SmallPrime.py exhaustive DFS, neither replayed in this repository). Erdos Problem #142 remains open.'
+  scope: '7 Palomar-isolated zero-Mathlib Lean 4.35.0 theorem proofs in Solution.lean (discharging the 7 deliberate sorry placeholders in zero-import Challenge.lean) covering all primes p >= 29 plus pure-kernel p = 5 and p = 7. Intermediate finite primes p in {11, 13, 17, 19, 23} are NOT formalized in Lean. Separate in-repository SAT checks and endpoint witnesses cover those five cases; the solver lies outside the Lean kernel. Erdos Problem #142 remains open.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: &id001
@@ -95,8 +95,8 @@ automation:
     - Gemini (Antigravity)
     - Claude / Codex (local agentic workflows)
     framework: Antigravity
-    tool_setup: Zero-Mathlib Lean 4.35.0 (plus Lean-kernel modes leanchecker and leanchecker-paranoid), three external typecheckers (con-leche, con-ron, nanoda_bin), exact Python oracle, Tectonic AMS-LaTeX.
+    tool_setup: Zero-Mathlib Lean 4.35.0 (plus Lean-kernel modes leanchecker and leanchecker-paranoid), three external typecheckers (con-leche, con-ron, nanoda_bin), exact Python oracle, CaDiCaL SAT checks for the five intermediate primes, Tectonic AMS-LaTeX.
   notes: AI-assisted research and formalization under human direction; all 7 Solution.lean proofs compile with zero sorry and zero custom axioms (Challenge.lean retains sorry placeholders only on the 7 compared theorem statements).
 review:
   status: self-assessed
-  notes: Not externally peer reviewed. Recorded Palomar verification accepts the export via Lean's default kernel, con-ron, and NanoDa; separate local author-side checks ran Lean 4.35.0 (lake build, leanchecker --fresh, leanchecker-paranoid --fresh sharing Lean's kernel), three independent external typecheckers (con-leche, con-ron, nanoda_bin), negative tamper tests, and scripts/oracle_verify.py.
+  notes: Not externally peer reviewed. Recorded Palomar verification accepts the export via Lean's default kernel, con-ron, and NanoDa; separate local author-side checks ran Lean 4.35.0 (lake build, leanchecker --fresh, leanchecker-paranoid --fresh sharing Lean's kernel), three independent external typecheckers (con-leche, con-ron, nanoda_bin), negative tamper tests, scripts/oracle_verify.py, and scripts/check_intermediate_sat.py. The SAT results are computer-assisted and are not Lean kernel proofs.
