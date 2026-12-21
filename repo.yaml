@@ -1,7 +1,7 @@
 # Project manifest for the Build Standard for LLMs v1.2.0.
 standard: "1.2.0"
 name: "erdos142-mrst-all-prime"
-description: "End-to-end zero-Mathlib Lean 4.35.0 proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1)+3) for all primes p >= 29 and pure-kernel BlockCert refutations for p = 5, 7"
+description: "Mixed van der Waerden thresholds for primes. Lean 4.35.0 proofs at 5, 7 and all primes p >= 29, with direct SAT checks at 11, 13, 17, 19 and 23. Erdős #142 remains open."
 owner: "Alexander Stephen Donahue (0thernes)"
 year: "2026"
 project_type: research
