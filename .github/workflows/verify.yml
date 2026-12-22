@@ -22,15 +22,27 @@ jobs:
           set -euo pipefail
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib Lean 4.36.0 all-prime targets (sequential shard builds for 16GB runner)
+      - name: Configure swap headroom for pure-kernel certificate replay
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+      - name: Build zero-Mathlib Lean 4.36.0 all-prime targets (strictly sequential per-shard builds)
         run: |
           set -euo pipefail
           lake build MRST.Core MRST.RunRigidity MRST.SmallPrimesCore MRST.DivisorObstruction MRST.SmallPrimesCert5 MRST.SmallPrimesCert7 MRST.MainTheorem MRST.MiddleKernel
-          lake build MRST.Cert11 MRST.Cert13
-          for i in $(seq 0 11); do lake build "MRST.Cert17_$i"; done
-          lake build MRST.Cert17
-          for i in $(seq 0 11); do lake build "MRST.Cert19_$i"; done
-          lake build MRST.Cert19
+          for m in MRST.Cert11_0 MRST.Cert11_1 MRST.Cert11 \
+                   MRST.Cert13_0 MRST.Cert13_1 MRST.Cert13_2 MRST.Cert13_3 MRST.Cert13 \
+                   MRST.Cert17_0 MRST.Cert17_1 MRST.Cert17_2 MRST.Cert17_3 MRST.Cert17_4 MRST.Cert17_5 \
+                   MRST.Cert17_6 MRST.Cert17_7 MRST.Cert17_8 MRST.Cert17_9 MRST.Cert17_10 MRST.Cert17_11 MRST.Cert17 \
+                   MRST.Cert19_0 MRST.Cert19_1 MRST.Cert19_2 MRST.Cert19_3 MRST.Cert19_4 MRST.Cert19_5 \
+                   MRST.Cert19_6 MRST.Cert19_7 MRST.Cert19_8 MRST.Cert19_9 MRST.Cert19_10 MRST.Cert19_11 MRST.Cert19; do
+            echo "=== Building $m ==="
+            lake build "$m"
+          done
           lake build MRST Solution VerifyAxioms
       - name: Verify nine complete headers, fresh axioms and negative controls
         run: |
