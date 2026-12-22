@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -22,8 +22,16 @@ jobs:
           set -euo pipefail
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib Lean 4.36.0 all-prime targets
-        run: lake build MRST Solution VerifyAxioms
+      - name: Build zero-Mathlib Lean 4.36.0 all-prime targets (sequential shard builds for 16GB runner)
+        run: |
+          set -euo pipefail
+          lake build MRST.Core MRST.RunRigidity MRST.SmallPrimesCore MRST.DivisorObstruction MRST.SmallPrimesCert5 MRST.SmallPrimesCert7 MRST.MainTheorem MRST.MiddleKernel
+          lake build MRST.Cert11 MRST.Cert13
+          for i in $(seq 0 11); do lake build "MRST.Cert17_$i"; done
+          lake build MRST.Cert17
+          for i in $(seq 0 11); do lake build "MRST.Cert19_$i"; done
+          lake build MRST.Cert19
+          lake build MRST Solution VerifyAxioms
       - name: Verify nine complete headers, fresh axioms and negative controls
         run: |
           lake env lean VerifyAxioms.lean > fresh.txt
