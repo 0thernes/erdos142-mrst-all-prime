@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -22,14 +22,28 @@ jobs:
           set -euo pipefail
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Configure swap headroom for pure-kernel certificate replay
+      - name: Configure additional swap headroom for pure-kernel certificate replay
         run: |
           set -euo pipefail
-          sudo fallocate -l 16G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          df -h
+          swapon --show || true
+          SWAP_TARGET="/mnt/swapfile_ci"
+          if [ ! -d /mnt ] || [ "$(df -BG --output=avail /mnt | tail -n 1 | tr -dc '0-9')" -lt 18 ]; then
+            SWAP_TARGET="/swapfile_ci"
+          fi
+          AVAIL_GB="$(df -BG --output=avail "$(dirname "$SWAP_TARGET")" | tail -n 1 | tr -dc '0-9')"
+          SWAP_GB=16
+          if [ "$AVAIL_GB" -lt 18 ]; then
+            SWAP_GB=$((AVAIL_GB - 3))
+          fi
+          if [ "$SWAP_GB" -ge 4 ]; then
+            sudo fallocate -l "${SWAP_GB}G" "$SWAP_TARGET" || sudo dd if=/dev/zero of="$SWAP_TARGET" bs=1M count=$((SWAP_GB * 1024)) status=none
+            sudo chmod 600 "$SWAP_TARGET"
+            sudo mkswap "$SWAP_TARGET"
+            sudo swapon "$SWAP_TARGET"
+          fi
           free -h
+          swapon --show
       - name: Build zero-Mathlib Lean 4.36.0 all-prime targets (strictly sequential per-shard builds)
         run: |
           set -euo pipefail
