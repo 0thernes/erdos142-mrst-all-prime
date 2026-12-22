@@ -1133,4 +1133,325 @@ theorem singleton_run_constant {p off N start L : Nat} {H : Nat → Bool}
   change f i = f 0
   omega
 
+/-! ### Part 5: Extension of `singleton_run_constant` to ALL Primes `p ≥ 17` (`p = 17, 19, 23`) -/
+
+/-- Exact recursive backtracker for reversed nondecreasing offset-difference lists
+    `g = [0, g_1, ..., g_{L-1}]` (`g_i = f (L - 1 - i) - f (L - 1) < p`) satisfying
+    `hdvd` (`(k - i) ∣ (g_k - g_i)`) and `hdist` (all `((L - 1 - r) * p + g_r) % d` distinct
+    on every window of length `d ≤ L`), rejecting any nonconstant list outside the unique
+    constant-step arithmetic families `(p = 17, L = 5, step = 4)` and `(p = 19, step = 2)`. -/
+private def checkDvdStep (g : List Nat) (v : Nat) : Bool :=
+  (List.range g.length).all (fun i =>
+    let gi := g.getD i 0
+    decide (gi ≤ v) && decide ((v - gi) % (g.length - i) = 0))
+
+private def checkDistWindow (p L : Nat) (g : List Nat) : Bool :=
+  (List.range (L - 1)).all (fun d0 =>
+    let d := d0 + 2
+    (List.range (L + 1 - d)).all (fun a =>
+      (List.range d).all (fun i =>
+        (List.range d).all (fun j =>
+          if i < j then
+            let xi := (L - 1 - (a + i)) * p + g.getD (a + i) 0
+            let xj := (L - 1 - (a + j)) * p + g.getD (a + j) 0
+            decide (xi % d ≠ xj % d)
+          else true))))
+
+private def isAllowedSmallRun (p L : Nat) (g : List Nat) : Bool :=
+  decide (g.getD (L - 1) 0 = 0) ||
+  (decide (p = 17 ∧ L = 5) && (List.range 5).all (fun i => decide (g.getD i 0 = 4 * i))) ||
+  (decide (p = 19) && (List.range L).all (fun i => decide (g.getD i 0 = 2 * i)))
+
+private def searchRevRuns (p L : Nat) : Nat → List Nat → Bool
+  | 0, g => !checkDistWindow p L g || isAllowedSmallRun p L g
+  | rem + 1, g =>
+    let last := g.getD (g.length - 1) 0
+    (List.range (p - last)).all (fun off =>
+      let v := last + off
+      if checkDvdStep g v then searchRevRuns p L rem (g ++ [v]) else true)
+
+private theorem searchRevRuns_sound {p L : Nat} :
+    ∀ (rem : Nat) (pref suf : List Nat),
+      pref.length + rem = L →
+      suf.length = rem →
+      pref ≠ [] →
+      (∀ i < (pref ++ suf).length, (pref ++ suf).getD i 0 < p) →
+      (∀ i j, i < j → j < (pref ++ suf).length →
+        (pref ++ suf).getD i 0 ≤ (pref ++ suf).getD j 0 ∧
+        (j - i) ∣ ((pref ++ suf).getD j 0 - (pref ++ suf).getD i 0)) →
+      searchRevRuns p L rem pref = true →
+      checkDistWindow p L (pref ++ suf) = true →
+      isAllowedSmallRun p L (pref ++ suf) = true := by
+  intro rem
+  induction rem with
+  | zero =>
+    intro pref suf _ hsuf _ _ _ hsr hdist
+    cases suf with
+    | nil =>
+      rw [List.append_nil] at hdist ⊢
+      simp only [searchRevRuns, hdist, Bool.not_true, Bool.false_or] at hsr
+      exact hsr
+    | cons _ _ => simp at hsuf
+  | succ r ih =>
+    intro pref suf hlen hsuf hne hlt hstep hsr hdist
+    cases suf with
+    | nil => simp at hsuf
+    | cons v rest =>
+      have hplen : 1 ≤ pref.length := by cases pref with | nil => exact absurd rfl hne | cons _ _ => simp
+      have hget_left : ∀ i < pref.length, (pref ++ v :: rest).getD i 0 = pref.getD i 0 := fun i hi => by
+        simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hi]
+      have hget_v : (pref ++ v :: rest).getD pref.length 0 = v := by
+        simp [List.getD_eq_getElem?_getD]
+      have hlast_le : pref.getD (pref.length - 1) 0 ≤ v := by
+        have h := (hstep (pref.length - 1) pref.length (by omega) (by simp)).1
+        rw [hget_left (pref.length - 1) (by omega), hget_v] at h; exact h
+      have hv_lt : v < p := by
+        have h := hlt pref.length (by simp)
+        rwa [hget_v] at h
+      let last := pref.getD (pref.length - 1) 0
+      have hoff_lt : v - last < p - last := by dsimp [last]; omega
+      have hbranch := List.all_eq_true.mp hsr (v - last) (List.mem_range.mpr hoff_lt)
+      have hv_eq : last + (v - last) = v := by dsimp [last]; omega
+      have hchk : checkDvdStep pref v = true := by
+        unfold checkDvdStep
+        rw [List.all_eq_true]; intro i hi
+        have hilt := List.mem_range.mp hi
+        have h := hstep i pref.length hilt (by simp)
+        rw [hget_left i hilt, hget_v] at h
+        simp only [Bool.and_eq_true, decide_eq_true_eq]
+        exact ⟨h.1, Nat.mod_eq_zero_of_dvd h.2⟩
+      dsimp only at hbranch
+      rw [show pref.getD (pref.length - 1) 0 + (v - last) = v from hv_eq, hchk] at hbranch
+      simp only [↓reduceIte] at hbranch
+      have happ : (pref ++ [v]) ++ rest = pref ++ v :: rest := by simp [List.append_assoc]
+      rw [← happ] at hlt hstep hdist ⊢
+      exact ih (pref ++ [v]) rest (by simp; omega) (by simp at hsuf; omega) (by simp) hlt hstep hbranch hdist
+
+private theorem small_runs_17_19_23 :
+    searchRevRuns 17 5 4 [0] = true ∧
+    searchRevRuns 19 6 5 [0] = true ∧
+    searchRevRuns 23 7 6 [0] = true := by
+  decide +kernel
+
+private theorem singleton_run_constant_window {p L0 off N start : Nat} {H : Nat → Bool}
+    (hp_case : (p = 17 ∧ L0 = 5) ∨ (p = 19 ∧ L0 = 6) ∨ (p = 23 ∧ L0 = 7))
+    (htr : IsAPTransversal p N H)
+    (hsize : countIcc N H ≤ p + 1)
+    (hN : off + (p - 1) * p ≤ N)
+    (hsub : start + L0 ≤ p - 1)
+    (hsing : ∀ i < L0, blockCount H p off (start + i) = 1) :
+    ∀ i < L0, uniqueOffset H p off (start + i) = uniqueOffset H p off start := by
+  have hp_ge5 : 5 ≤ p := by rcases hp_case with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+  have hL0_ge5 : 5 ≤ L0 := by rcases hp_case with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+  have hN0 : off + (start + L0) * p ≤ N := by
+    have : (start + L0) * p ≤ (p - 1) * p := Nat.mul_le_mul_right p hsub
+    omega
+  have ⟨hdec0, hdist0, hdvd0⟩ := singleton_run_local (by omega) htr hN0 hsing
+  let f0 : Nat → Nat := fun i => uniqueOffset H p off (start + i)
+  change ∀ i j, i ≤ j → j < L0 → f0 j ≤ f0 i at hdec0
+  change ∀ a d, 1 ≤ d → a + d ≤ L0 → ∀ i j, i < d → j < d →
+    (off + (start + (a + i)) * p + f0 (a + i)) % d = (off + (start + (a + j)) * p + f0 (a + j)) % d → i = j at hdist0
+  change ∀ i j, i < j → j < L0 → (j - i) ∣ (f0 i - f0 j) at hdvd0
+  have hf0_spec : ∀ i < L0, 1 ≤ f0 i ∧ f0 i ≤ p := fun i hi =>
+    ⟨(uniqueOffset_spec (hsing i hi)).1, (uniqueOffset_spec (hsing i hi)).2.1⟩
+  let g : List Nat := (List.range L0).map (fun r => f0 (L0 - 1 - r) - f0 (L0 - 1))
+  have hg_get : ∀ r < L0, g.getD r 0 = f0 (L0 - 1 - r) - f0 (L0 - 1) := by
+    intro r hr
+    simp [g, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hr]
+  have hg_head : g = [0] ++ g.tail := by
+    have hg0 : g[0]? = some 0 := by
+      simp [g, List.getElem?_map, List.getElem?_range (by omega : 0 < L0)]
+    cases hg : g with
+    | nil => rw [hg] at hg0; cases hg0
+    | cons a as =>
+      rw [hg] at hg0; simp at hg0; subst hg0; rfl
+  have hsr_ok : searchRevRuns p L0 (L0 - 1) [0] = true := by
+    rcases hp_case with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact small_runs_17_19_23.1
+    · exact small_runs_17_19_23.2.1
+    · exact small_runs_17_19_23.2.2
+  have hallow : isAllowedSmallRun p L0 g = true := by
+    rw [hg_head]
+    apply searchRevRuns_sound (L0 - 1) [0] g.tail
+    · simp; omega
+    · rw [List.length_tail]; simp [g]
+    · simp
+    · intro i hi
+      rw [← hg_head] at hi ⊢
+      have hilt : i < L0 := by simp [g] at hi; exact hi
+      rw [hg_get i hilt]
+      have h1 := (hf0_spec (L0 - 1 - i) (by omega)).2
+      have h2 := (hf0_spec (L0 - 1) (by omega)).1
+      omega
+    · intro i j hij hj
+      rw [← hg_head] at hj ⊢
+      have hjlt : j < L0 := by simp [g] at hj; exact hj
+      rw [hg_get i (by omega), hg_get j hjlt]
+      have hle1 := hdec0 (L0 - 1 - j) (L0 - 1 - i) (by omega) (by omega)
+      have hle2 := hdec0 (L0 - 1 - i) (L0 - 1) (by omega) (by omega)
+      have hd := hdvd0 (L0 - 1 - j) (L0 - 1 - i) (by omega) (by omega)
+      refine ⟨by omega, ?_⟩
+      have heq_sub : (f0 (L0 - 1 - j) - f0 (L0 - 1)) - (f0 (L0 - 1 - i) - f0 (L0 - 1)) =
+          f0 (L0 - 1 - j) - f0 (L0 - 1 - i) := by omega
+      have heq_idx : (L0 - 1 - i) - (L0 - 1 - j) = j - i := by omega
+      rw [heq_sub]; rwa [heq_idx] at hd
+    · exact hsr_ok
+    · rw [← hg_head]
+      unfold checkDistWindow
+      rw [List.all_eq_true]; intro d0 hd0
+      have hd0lt := List.mem_range.mp hd0
+      rw [List.all_eq_true]; intro a ha
+      have halt := List.mem_range.mp ha
+      rw [List.all_eq_true]; intro i hi
+      have hilt := List.mem_range.mp hi
+      rw [List.all_eq_true]; intro j hj
+      have hjlt := List.mem_range.mp hj
+      by_cases hij : i < j
+      · simp only [hij, ↓reduceIte, decide_eq_true_eq]
+        rw [hg_get (a + i) (by omega), hg_get (a + j) (by omega)]
+        intro hmod
+        let d := d0 + 2
+        let a' := L0 - (a + d)
+        have ha'_le : a' + d ≤ L0 := by dsimp [a', d]; omega
+        let i' := d - 1 - j
+        let j' := d - 1 - i
+        have hi'_lt : i' < d := by dsimp [i', d]; omega
+        have hj'_lt : j' < d := by dsimp [j', d]; omega
+        have hidx_i : a' + j' = L0 - 1 - (a + i) := by dsimp [a', j', d]; omega
+        have hidx_j : a' + i' = L0 - 1 - (a + j) := by dsimp [a', i', d]; omega
+        have hle_i := hdec0 (L0 - 1 - (a + i)) (L0 - 1) (by omega) (by omega)
+        have hle_j := hdec0 (L0 - 1 - (a + j)) (L0 - 1) (by omega) (by omega)
+        let C := off + start * p + f0 (L0 - 1)
+        have hxi_eq : off + (start + (a' + j')) * p + f0 (a' + j') =
+            C + ((L0 - 1 - (a + i)) * p + (f0 (L0 - 1 - (a + i)) - f0 (L0 - 1))) := by
+          rw [hidx_i, Nat.add_mul]; dsimp [C]; omega
+        have hxj_eq : off + (start + (a' + i')) * p + f0 (a' + i') =
+            C + ((L0 - 1 - (a + j)) * p + (f0 (L0 - 1 - (a + j)) - f0 (L0 - 1))) := by
+          rw [hidx_j, Nat.add_mul]; dsimp [C]; omega
+        have hmod_x : (off + (start + (a' + i')) * p + f0 (a' + i')) % d =
+            (off + (start + (a' + j')) * p + f0 (a' + j')) % d := by
+          rw [hxi_eq, hxj_eq, Nat.add_mod C, Nat.add_mod C, hmod]
+        have heq_ij := hdist0 a' d (by dsimp [d]; omega) ha'_le i' j' hi'_lt hj'_lt hmod_x
+        dsimp [i', j', d] at heq_ij; omega
+      · simp [hij]
+  have hf0_const : f0 0 = f0 (L0 - 1) := by
+    unfold isAllowedSmallRun at hallow
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hallow
+    rcases hallow with (h0 | ⟨⟨hp17eq, hL0eq⟩, hstep4⟩) | ⟨hp19eq, hstep2⟩
+    · rw [hg_get (L0 - 1) (by omega), Nat.sub_self] at h0
+      have := hdec0 0 (L0 - 1) (by omega) (by omega)
+      omega
+    · exfalso
+      have hget4 : ∀ r < 5, f0 (4 - r) - f0 4 = 4 * r := fun r hr => by
+        have := of_decide_eq_true (List.all_eq_true.mp hstep4 r (List.mem_range.mpr hr))
+        rw [hg_get r (by omega), hL0eq] at this; exact this
+      have hdrop4 : ∀ i < 4, f0 i - f0 (i + 1) = 4 := fun i hi => by
+        have h1 := hget4 (4 - i) (by omega)
+        have h2 := hget4 (3 - i) (by omega)
+        have hle1 := hdec0 i 4 (by omega) (by omega)
+        have hle2 := hdec0 (i + 1) 4 (by omega) (by omega)
+        rw [show 4 - (4 - i) = i by omega] at h1
+        rw [show 4 - (3 - i) = i + 1 by omega] at h2
+        omega
+      have hmult2 := mult_le_two_of_large_gap (p := p) (off := off) (N := N) (start := start) (L := L0) (m := 2)
+        (by omega) htr hsize hN hsub hsing
+        (fun i hi => by have := hdrop4 i (by omega); have := hdec0 i (i + 1) (by omega) (by omega); dsimp [f0] at *; omega)
+        (fun i hi => by have := hdrop4 i (by omega); dsimp [f0] at *; omega)
+        (by omega) (by omega) (by omega)
+      have h4_le : listSum (List.range 4) (fun _ => 1) = 4 := by decide
+      have hsum4 : listSum (List.range (L0 - 1))
+          (fun i => if ((uniqueOffset H p off (start + i) - uniqueOffset H p off (start + (i + 1))) / 2 == 2) = true then 1 else 0) = 4 := by
+        rw [hL0eq, show 5 - 1 = 4 by decide, ← h4_le]
+        apply listSum_congr; intro i hi
+        have := hdrop4 i (List.mem_range.mp hi)
+        dsimp [f0] at this; simp [this]
+      omega
+    · exfalso
+      have hL0eq : L0 = 6 := by rcases hp_case with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+      have hget2 : ∀ r < 6, f0 (5 - r) - f0 5 = 2 * r := fun r hr => by
+        have := of_decide_eq_true (List.all_eq_true.mp hstep2 r (List.mem_range.mpr (by omega)))
+        rw [hg_get r (by omega), hL0eq] at this; exact this
+      have hdrop2 : ∀ i < 5, f0 i - f0 (i + 1) = 2 := fun i hi => by
+        have h1 := hget2 (5 - i) (by omega)
+        have h2 := hget2 (4 - i) (by omega)
+        have hle1 := hdec0 i 5 (by omega) (by omega)
+        have hle2 := hdec0 (i + 1) 5 (by omega) (by omega)
+        rw [show 5 - (5 - i) = i by omega] at h1
+        rw [show 5 - (4 - i) = i + 1 by omega] at h2
+        omega
+      have hmult1 := mult_le_two_of_large_gap (p := p) (off := off) (N := N) (start := start) (L := L0) (m := 1)
+        (by omega) htr hsize hN hsub hsing
+        (fun i hi => by have := hdrop2 i (by omega); have := hdec0 i (i + 1) (by omega) (by omega); dsimp [f0] at *; omega)
+        (fun i hi => by have := hdrop2 i (by omega); dsimp [f0] at *; omega)
+        (by omega) (by omega) (by omega)
+      have h5_le : listSum (List.range 5) (fun _ => 1) = 5 := by decide
+      have hsum5 : listSum (List.range (L0 - 1))
+          (fun i => if ((uniqueOffset H p off (start + i) - uniqueOffset H p off (start + (i + 1))) / 2 == 1) = true then 1 else 0) = 5 := by
+        rw [hL0eq, show 6 - 1 = 5 by decide, ← h5_le]
+        apply listSum_congr; intro i hi
+        have := hdrop2 i (List.mem_range.mp hi)
+        dsimp [f0] at this; simp [this]
+      omega
+  intro i hi
+  have h1 := hdec0 0 i (by omega) hi
+  have h2 := hdec0 i (L0 - 1) (by omega) (by omega)
+  change f0 i = f0 0
+  omega
+
+/-- Generalized **Lemma 3.2 (`singleton_run_constant_ge_17`):**
+    For EVERY prime `p ≥ 17` (closing `p = 17, 19, 23` in addition to all `p ≥ 29`),
+    the offsets on any singleton run of length `L` with `3 * L ≥ p - 3` are CONSTANT. -/
+theorem singleton_run_constant_ge_17 {p off N start L : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp17 : 17 ≤ p)
+    (htr : IsAPTransversal p N H)
+    (hsize : countIcc N H ≤ p + 1)
+    (hN : off + (p - 1) * p ≤ N)
+    (hsub : start + L ≤ p - 1)
+    (hL : p - 3 ≤ 3 * L)
+    (hsing : ∀ i < L, blockCount H p off (start + i) = 1) :
+    ∀ i < L, uniqueOffset H p off (start + i) = uniqueOffset H p off start := by
+  by_cases hp29 : 29 ≤ p
+  · exact singleton_run_constant hp hp29 htr hsize hN hsub hL hsing
+  · have hp_cases : p = 17 ∨ p = 19 ∨ p = 23 := by
+      have h12 : p = 17 ∨ p = 18 ∨ p = 19 ∨ p = 20 ∨ p = 21 ∨ p = 22 ∨
+                 p = 23 ∨ p = 24 ∨ p = 25 ∨ p = 26 ∨ p = 27 ∨ p = 28 := by omega
+      rcases h12 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact Or.inl rfl
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exact Or.inr (Or.inl rfl)
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 3 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exact Or.inr (Or.inr rfl)
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 5 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 3 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+    -- Extract concrete window size `L0 ∈ {5, 6, 7}` matching `p ∈ {17, 19, 23}`!
+    have hex_L0 : ∃ L0, ((p = 17 ∧ L0 = 5) ∨ (p = 19 ∧ L0 = 6) ∨ (p = 23 ∧ L0 = 7)) ∧ 5 ≤ L0 ∧ L0 ≤ L := by
+      rcases hp_cases with rfl | rfl | rfl
+      · exact ⟨5, Or.inl ⟨rfl, rfl⟩, by omega, by omega⟩
+      · exact ⟨6, Or.inr (Or.inl ⟨rfl, rfl⟩), by omega, by omega⟩
+      · exact ⟨7, Or.inr (Or.inr ⟨rfl, rfl⟩), by omega, by omega⟩
+    obtain ⟨L0, hcase, hL0_5, hL0_le⟩ := hex_L0
+    have hwin : ∀ s0, s0 + L0 ≤ L → ∀ i < L0,
+        uniqueOffset H p off (start + (s0 + i)) = uniqueOffset H p off (start + s0) := by
+      intro s0 hs0 i hi
+      rw [← Nat.add_assoc]
+      exact singleton_run_constant_window hcase htr hsize hN (by omega)
+        (fun j hj => by rw [Nat.add_assoc]; exact hsing (s0 + j) (by omega)) i hi
+    intro i hi
+    induction i with
+    | zero => simp
+    | succ k ih =>
+      have hk := ih (by omega)
+      by_cases hkl : k + 1 < L0
+      · simpa using hwin 0 (by omega) (k + 1) hkl
+      · have ha := hwin (k + 1 - (L0 - 1)) (by omega) (L0 - 2) (by omega)
+        have hb := hwin (k + 1 - (L0 - 1)) (by omega) (L0 - 1) (by omega)
+        rw [show k + 1 - (L0 - 1) + (L0 - 2) = k by omega] at ha
+        rw [show k + 1 - (L0 - 1) + (L0 - 1) = k + 1 by omega] at hb
+        exact hb.trans (ha.symm.trans hk)
+
 end MRST

@@ -463,4 +463,411 @@ theorem divisor_obstruction {p L j a b c : Nat}
               simp only [hm, ↓reduceIte]; omega
           omega
 
+/-! ### Part 3: Sharpened Divisor Obstruction for `p = 23` (All `L ≥ 7`) and `p ∈ {17, 19}` (`L ≥ 9`) -/
+
+/-- Exact blocking relation from a `p`-AP ending at `t`: a candidate `y` blocks step `d`
+    iff `d ∣ (t - y)` AND `t - y ≤ (p - 1) * d` (since `t - y = (p - 1 - i) * d` with `i < p - 1`). -/
+def blocksD (p d v : Nat) : Prop :=
+  d ∣ v ∧ v ≤ (p - 1) * d
+
+private def blockMask (p B v : Nat) : Nat :=
+  (List.range B).foldl (fun acc d0 =>
+    let d := d0 + 1
+    if v % d == 0 && decide (v ≤ (p - 1) * d) then acc ||| (1 <<< d0) else acc) 0
+
+private theorem blockMask_testBit {p B v d : Nat} (hd1 : 1 ≤ d) (hdB : d ≤ B) :
+    (blockMask p B v).testBit (d - 1) = (v % d == 0 && decide (v ≤ (p - 1) * d)) := by
+  unfold blockMask
+  suffices aux : ∀ (n : Nat) (acc : Nat),
+      ((List.range n).foldl (fun acc d0 =>
+        let d' := d0 + 1
+        if v % d' == 0 && decide (v ≤ (p - 1) * d') then acc ||| (1 <<< d0) else acc) acc).testBit (d - 1) =
+      (acc.testBit (d - 1) || (decide (d - 1 < n) && (v % d == 0 && decide (v ≤ (p - 1) * d)))) by
+    have h := aux B 0
+    simp only [Nat.zero_testBit, Bool.false_or, show d - 1 < B by omega, decide_true, Bool.true_and] at h
+    exact h
+  intro n
+  induction n with
+  | zero => intro acc; simp
+  | succ m ih =>
+    intro acc
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    have hprev := ih acc
+    by_cases hdm : d - 1 = m
+    · have hd_eq : m + 1 = d := by omega
+      have hlt_m : ¬ (d - 1 < m) := by omega
+      have hlt_s : d - 1 < m + 1 := by omega
+      simp only [hlt_m, decide_false, Bool.false_and, Bool.or_false] at hprev
+      simp only [hd_eq]
+      cases hcond : (v % d == 0 && decide (v ≤ (p - 1) * d)) with
+      | false =>
+        simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_false, Bool.or_false]
+        exact hprev
+      | true =>
+        simp only [↓reduceIte, show d - 1 < d by omega, decide_true, Bool.true_and, Nat.testBit_or, hprev,
+          Nat.testBit_shiftLeft, show m ≤ d - 1 by omega, show d - 1 - m = 0 by omega,
+          Nat.testBit_zero, Bool.or_true]
+    · have hbit_ne : ((1 <<< m).testBit (d - 1)) = false := by
+        rw [Nat.testBit_shiftLeft]
+        by_cases hle : m ≤ d - 1
+        · have hpos : d - 1 - m ≠ 0 := by omega
+          have h1 : Nat.testBit 1 (d - 1 - m) = false := by
+            cases hr : d - 1 - m with
+            | zero => omega
+            | succ k => simp [Nat.testBit_succ]
+          simp [hle, h1]
+        · simp [hle]
+      have hiff_lt : decide (d - 1 < m + 1) = decide (d - 1 < m) := by
+        by_cases h : d - 1 < m <;> simp [h, show d - 1 < m + 1 ↔ d - 1 < m by omega]
+      rw [hiff_lt]
+      cases hcond : (v % (m + 1) == 0 && decide (v ≤ (p - 1) * (m + 1))) with
+      | false => simpa [hcond] using hprev
+      | true =>
+        simp only [hcond, ↓reduceIte, Nat.testBit_or, hbit_ne, Bool.or_false]
+        exact hprev
+
+private def insertDedup (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys => if x == y then y :: ys else y :: insertDedup x ys
+
+private theorem mem_insertDedup {x z : Nat} {l : List Nat} :
+    z ∈ insertDedup x l ↔ z = x ∨ z ∈ l := by
+  induction l with
+  | nil => simp [insertDedup]
+  | cons y ys ih =>
+    unfold insertDedup
+    by_cases h : x = y
+    · subst h; simp only [beq_self_eq_true, ↓reduceIte, List.mem_cons]
+      constructor
+      · exact Or.inr
+      · rintro (rfl | h')
+        · exact Or.inl rfl
+        · exact h'
+    · simp only [beq_false_of_ne h, Bool.false_eq_true, ↓reduceIte, List.mem_cons, ih]
+      constructor
+      · rintro (rfl | rfl | hys)
+        · exact Or.inr (Or.inl rfl)
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inr hys)
+      · rintro (rfl | rfl | hys)
+        · exact Or.inr (Or.inl rfl)
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inr hys)
+
+private def dedupNat : List Nat → List Nat
+  | [] => []
+  | x :: xs => insertDedup x (dedupNat xs)
+
+private theorem mem_dedupNat {z : Nat} {l : List Nat} : z ∈ dedupNat l ↔ z ∈ l := by
+  induction l with
+  | nil => simp [dedupNat]
+  | cons x xs ih => simp [dedupNat, mem_insertDedup, ih]
+
+private def masksA (p B : Nat) : List Nat :=
+  dedupNat ((List.range (p - 1)).map (fun k => blockMask p B (k + 1)))
+
+private def masksB (p B j : Nat) : List Nat :=
+  dedupNat (((List.range (j * p - 1)).filter (fun k => (k + 1) % p != 0)).map (fun k => blockMask p B (k + 1)))
+
+private def checkNoCoverC1 (p B j : Nat) : Bool :=
+  let allD := (1 <<< B) - 1
+  let mA := masksA p B
+  let mB := masksB p B j
+  mA.all (fun ma => mB.all (fun mb => (ma ||| mb) != allD))
+
+private def checkNoCoverFull (p B j : Nat) : Bool :=
+  let allD := (1 <<< B) - 1
+  let mA := masksA p B
+  let mB := masksB p B j
+  mA.all (fun ma =>
+    mB.all (fun mb =>
+      let ab := ma ||| mb
+      mB.all (fun mc => (ab ||| mc) != allD)))
+
+private theorem blockMask_lt_pow2 (p B v : Nat) : blockMask p B v < 2 ^ B := by
+  unfold blockMask
+  suffices aux : ∀ (n : Nat) (acc : Nat), n ≤ B → acc < 2 ^ B →
+      ((List.range n).foldl (fun acc d0 =>
+        let d := d0 + 1
+        if v % d == 0 && decide (v ≤ (p - 1) * d) then acc ||| (1 <<< d0) else acc) acc) < 2 ^ B by
+    exact aux B 0 (Nat.le_refl B) (Nat.two_pow_pos B)
+  intro n; induction n with
+  | zero => intro acc _ hacc; exact hacc
+  | succ m ih =>
+    intro acc hm hacc
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    have hpv := ih acc (by omega) hacc
+    dsimp only
+    by_cases hc : (v % (m + 1) == 0 && decide (v ≤ (p - 1) * (m + 1))) = true
+    · simp only [hc, ↓reduceIte]
+      apply Nat.or_lt_two_pow hpv
+      rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.pow_lt_pow_right (by decide) (by omega)
+    · simp only [hc]; exact hpv
+
+private theorem checkNoCoverC1_sound {p B j a b : Nat}
+    (_hB : 1 ≤ B) (ha1 : 1 ≤ a) (haU : a < p)
+    (hb1 : 1 ≤ b) (hbU : b < j * p) (hbp : b % p ≠ 0)
+    (hchk : checkNoCoverC1 p B j = true) :
+    ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b := by
+  by_cases hex : ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b
+  · exact hex
+  · exfalso
+    have hma : blockMask p B a ∈ masksA p B := by
+      unfold masksA; rw [mem_dedupNat, List.mem_map]
+      exact ⟨a - 1, List.mem_range.mpr (by omega), by rw [show a - 1 + 1 = a by omega]⟩
+    have hmb : blockMask p B b ∈ masksB p B j := by
+      unfold masksB; rw [mem_dedupNat, List.mem_map]
+      refine ⟨b - 1, List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), ?_⟩, by rw [show b - 1 + 1 = b by omega]⟩
+      rw [show b - 1 + 1 = b by omega]; exact bne_iff_ne.mpr hbp
+    have hne := List.all_eq_true.mp (List.all_eq_true.mp hchk _ hma) _ hmb
+    have hne' : (blockMask p B a ||| blockMask p B b) ≠ (1 <<< B) - 1 := bne_iff_ne.mp hne
+    apply hne'
+    apply Nat.eq_of_testBit_eq; intro k
+    have hlt_or : (blockMask p B a ||| blockMask p B b) < 2 ^ B :=
+      Nat.or_lt_two_pow (blockMask_lt_pow2 p B a) (blockMask_lt_pow2 p B b)
+    have hrhs_bit : ((1 <<< B) - 1).testBit k = decide (k < B) := by
+      rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
+    rw [hrhs_bit]
+    by_cases hk : k < B
+    · simp only [hk, decide_true, Nat.testBit_or]
+      rw [show k = (k + 1) - 1 by omega, blockMask_testBit (by omega) (by omega), blockMask_testBit (by omega) (by omega)]
+      by_cases h1 : blocksD p (k + 1) a
+      · have : (a % (k + 1) == 0 && decide (a ≤ (p - 1) * (k + 1))) = true := by
+          simp [Nat.mod_eq_zero_of_dvd h1.1, h1.2]
+        simp [this]
+      · by_cases h2 : blocksD p (k + 1) b
+        · have : (b % (k + 1) == 0 && decide (b ≤ (p - 1) * (k + 1))) = true := by
+            simp [Nat.mod_eq_zero_of_dvd h2.1, h2.2]
+          simp [this]
+        · exact absurd ⟨k + 1, by omega, by omega, h1, h2⟩ hex
+    · simp only [hk, decide_false]
+      exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hlt_or (Nat.pow_le_pow_right (by decide) (by omega)))
+
+private theorem checkNoCoverFull_sound {p B j a b c : Nat}
+    (_hB : 1 ≤ B) (ha1 : 1 ≤ a) (haU : a < p)
+    (hb1 : 1 ≤ b) (hbU : b < j * p) (hbp : b % p ≠ 0)
+    (hc1 : 1 ≤ c) (hcU : c < j * p) (hcp : c % p ≠ 0)
+    (hchk : checkNoCoverFull p B j = true) :
+    ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c := by
+  by_cases hex : ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c
+  · exact hex
+  · exfalso
+    have hma : blockMask p B a ∈ masksA p B := by
+      unfold masksA; rw [mem_dedupNat, List.mem_map]
+      exact ⟨a - 1, List.mem_range.mpr (by omega), by rw [show a - 1 + 1 = a by omega]⟩
+    have hmb : blockMask p B b ∈ masksB p B j := by
+      unfold masksB; rw [mem_dedupNat, List.mem_map]
+      refine ⟨b - 1, List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), ?_⟩, by rw [show b - 1 + 1 = b by omega]⟩
+      rw [show b - 1 + 1 = b by omega]; exact bne_iff_ne.mpr hbp
+    have hmc : blockMask p B c ∈ masksB p B j := by
+      unfold masksB; rw [mem_dedupNat, List.mem_map]
+      refine ⟨c - 1, List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), ?_⟩, by rw [show c - 1 + 1 = c by omega]⟩
+      rw [show c - 1 + 1 = c by omega]; exact bne_iff_ne.mpr hcp
+    have hne := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp hchk _ hma) _ hmb) _ hmc
+    have hne' : ((blockMask p B a ||| blockMask p B b) ||| blockMask p B c) ≠ (1 <<< B) - 1 := bne_iff_ne.mp hne
+    apply hne'
+    apply Nat.eq_of_testBit_eq; intro k
+    have hlt_or : ((blockMask p B a ||| blockMask p B b) ||| blockMask p B c) < 2 ^ B :=
+      Nat.or_lt_two_pow (Nat.or_lt_two_pow (blockMask_lt_pow2 p B a) (blockMask_lt_pow2 p B b)) (blockMask_lt_pow2 p B c)
+    have hrhs_bit : ((1 <<< B) - 1).testBit k = decide (k < B) := by
+      rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
+    rw [hrhs_bit]
+    by_cases hk : k < B
+    · simp only [hk, decide_true, Nat.testBit_or]
+      rw [show k = (k + 1) - 1 by omega, blockMask_testBit (by omega) (by omega),
+          blockMask_testBit (by omega) (by omega), blockMask_testBit (by omega) (by omega)]
+      by_cases h1 : blocksD p (k + 1) a
+      · have : (a % (k + 1) == 0 && decide (a ≤ (p - 1) * (k + 1))) = true := by
+          simp [Nat.mod_eq_zero_of_dvd h1.1, h1.2]
+        simp [this]
+      · by_cases h2 : blocksD p (k + 1) b
+        · have : (b % (k + 1) == 0 && decide (b ≤ (p - 1) * (k + 1))) = true := by
+            simp [Nat.mod_eq_zero_of_dvd h2.1, h2.2]
+          simp [this]
+        · by_cases h3 : blocksD p (k + 1) c
+          · have : (c % (k + 1) == 0 && decide (c ≤ (p - 1) * (k + 1))) = true := by
+              simp [Nat.mod_eq_zero_of_dvd h3.1, h3.2]
+            simp [this]
+          · exact absurd ⟨k + 1, by omega, by omega, h1, h2, h3⟩ hex
+    · simp only [hk, decide_false]
+      exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hlt_or (Nat.pow_le_pow_right (by decide) (by omega)))
+
+private theorem coprime6_lt280 :
+    (List.range 280).all (fun x => if x = 0 then true else decide (countDivs6 x ≤ 2)) = true := by
+  decide +kernel
+
+/-- Pure-kernel table covering ALL `(L, j)` pairs for `p = 23` (`L ≥ 7`), `p = 19` (`L ≥ 9`),
+    and `p = 17` (`L ≥ 9`): each pair beats `lcmUpTo`, `coprime6` (`B ≥ 13 ∧ j*p ≤ 280 ∧ p ≤ 29`),
+    or exact `checkNoCoverC1/Full` (only small `B ≤ 12`!). -/
+private def checkPrimeRange (p Lmin : Nat) : Bool :=
+  (List.range (p - Lmin)).all (fun l0 =>
+    let L := Lmin + l0
+    (List.range (p - L)).all (fun j0 =>
+      let j := j0 + 1
+      let B := L + j - 1
+      let okC1 := decide (j * p ^ 2 ≤ lcmUpTo B) || checkNoCoverC1 p B j
+      let okFull := decide (2 * L + j < p - 1) ||
+                    decide (j ^ 2 * p ^ 3 ≤ lcmUpTo B) ||
+                    decide (13 ≤ B ∧ p ≤ 29 ∧ j * p ≤ 280) ||
+                    checkNoCoverFull p B j
+      okC1 && okFull))
+
+private theorem table_23_19_17_ge9 :
+    checkPrimeRange 23 7 = true ∧
+    checkPrimeRange 19 9 = true ∧
+    checkPrimeRange 17 9 = true := by
+  decide +kernel
+
+private theorem divisor_obstruction_from_table {p Lmin L j a b c : Nat}
+    (htab : checkPrimeRange p Lmin = true) (hLmin1 : 1 ≤ Lmin)
+    (hLmin : Lmin ≤ L) (hLp : L < p) (hj1 : 1 ≤ j) (hjU : j ≤ p - L)
+    (ha1 : 1 ≤ a) (haU : a < p)
+    (hb1 : 1 ≤ b) (hbU : b < j * p) (hbp : b % p ≠ 0)
+    (hc1 : 1 ≤ c) (hcU : c < j * p) (hcp : c % p ≠ 0)
+    (hcase : c = 1 ∨ p - 1 ≤ 2 * L + j) :
+    ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c := by
+  let B := L + j - 1
+  have hB1 : 1 ≤ B := by dsimp [B]; omega
+  have hrow := List.all_eq_true.mp (List.all_eq_true.mp htab (L - Lmin) (List.mem_range.mpr (by omega)))
+    (j - 1) (List.mem_range.mpr (by omega))
+  have hLeq : Lmin + (L - Lmin) = L := by omega
+  have hjeq : j - 1 + 1 = j := by omega
+  simp only [hLeq, hjeq, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hrow
+  rcases hcase with rfl | h2L
+  · rcases hrow.1 with hlcm | hchk
+    · by_cases hex : ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d 1
+      · exact hex
+      · exfalso
+        have hdiv : ∀ d, 1 ≤ d → d ≤ B → d ∣ a * b := by
+          intro d hd1 hdB
+          by_cases h1 : blocksD p d a
+          · exact Nat.dvd_trans h1.1 (Nat.dvd_mul_right a b)
+          · by_cases h2 : blocksD p d b
+            · exact Nat.dvd_trans h2.1 (Nat.dvd_mul_left b a)
+            · by_cases h3 : blocksD p d 1
+              · exact Nat.dvd_trans h3.1 (Nat.one_dvd _)
+              · exact absurd ⟨d, hd1, hdB, h1, h2, h3⟩ hex
+        have hle : lcmUpTo (L + j - 1) ≤ a * b :=
+          Nat.le_of_dvd (Nat.mul_pos ha1 hb1) (lcmUpTo_dvd_of_common hdiv)
+        have hlt : a * b < j * p ^ 2 := by
+          have h1 : a * b < p * b := Nat.mul_lt_mul_of_pos_right haU hb1
+          have h2 : p * b < p * (j * p) := Nat.mul_lt_mul_of_pos_left hbU (by omega)
+          have h3 : p * (j * p) = j * p ^ 2 := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+            rw [← Nat.mul_assoc, Nat.mul_comm p j, Nat.mul_assoc]
+          omega
+        omega
+    · obtain ⟨d, hd1, hdB, hna, hnb⟩ := checkNoCoverC1_sound hB1 ha1 haU hb1 hbU hbp hchk
+      by_cases hd_eq1 : d = 1
+      · exfalso; apply hna; subst hd_eq1; exact ⟨Nat.one_dvd a, by omega⟩
+      · refine ⟨d, hd1, hdB, hna, hnb, fun h => ?_⟩
+        have := Nat.le_of_dvd (by decide) h.1; omega
+  · rcases hrow.2 with ((hbad | hlcm) | ⟨hB13, hp29, hjp280⟩) | hchk
+    · omega
+    · by_cases hex : ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c
+      · exact hex
+      · exfalso
+        have hdiv : ∀ d, 1 ≤ d → d ≤ B → d ∣ a * b * c := by
+          intro d hd1 hdB
+          by_cases h1 : blocksD p d a
+          · exact Nat.dvd_trans h1.1 (Nat.dvd_trans (Nat.dvd_mul_right a b) (Nat.dvd_mul_right (a * b) c))
+          · by_cases h2 : blocksD p d b
+            · exact Nat.dvd_trans h2.1 (Nat.dvd_trans (Nat.dvd_mul_left b a) (Nat.dvd_mul_right (a * b) c))
+            · by_cases h3 : blocksD p d c
+              · exact Nat.dvd_trans h3.1 (Nat.dvd_mul_left c (a * b))
+              · exact absurd ⟨d, hd1, hdB, h1, h2, h3⟩ hex
+        have hle : lcmUpTo (L + j - 1) ≤ a * b * c :=
+          Nat.le_of_dvd (Nat.mul_pos (Nat.mul_pos ha1 hb1) hc1) (lcmUpTo_dvd_of_common hdiv)
+        have hlt : a * b * c < j ^ 2 * p ^ 3 := by
+          have hab : a * b < p * (j * p) := by
+            have h1 : a * b < p * b := Nat.mul_lt_mul_of_pos_right haU hb1
+            have h2 : p * b < p * (j * p) := Nat.mul_lt_mul_of_pos_left hbU (by omega)
+            omega
+          have habc : a * b * c < p * (j * p) * (j * p) := by
+            have h1 : a * b * c < (p * (j * p)) * c := Nat.mul_lt_mul_of_pos_right hab hc1
+            have h2 : (p * (j * p)) * c < (p * (j * p)) * (j * p) :=
+              Nat.mul_lt_mul_of_pos_left hcU (Nat.mul_pos (by omega) (Nat.mul_pos hj1 (by omega)))
+            omega
+          have hrhs : p * (j * p) * (j * p) = j ^ 2 * p ^ 3 := by
+            simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+            calc p * (j * p) * (j * p)
+                = (j * (p * p)) * (j * p) := by congr 1; rw [← Nat.mul_assoc, Nat.mul_comm p j, Nat.mul_assoc]
+              _ = j * ((p * p) * (j * p)) := by rw [Nat.mul_assoc]
+              _ = j * (j * ((p * p) * p)) := by
+                  congr 1; rw [← Nat.mul_assoc, Nat.mul_comm (p * p) j, Nat.mul_assoc]
+              _ = (j * j) * (p * p * p) := by rw [← Nat.mul_assoc]
+          omega
+        omega
+    · -- Fast 6-coprime packing (`{5, 7, 8, 9, 11, 13} ⊆ [1, B]`): `countDivs6 a ≤ 1`, `b, c ≤ 2`!
+      by_cases hex : ∃ d, 1 ≤ d ∧ d ≤ B ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c
+      · exact hex
+      · exfalso
+        have hca : countDivs6 a ≤ 1 := by
+          have h := List.all_eq_true.mp coprime6_lt29 a (List.mem_range.mpr (by omega))
+          simp only [show a ≠ 0 by omega, ↓reduceIte, decide_eq_true_eq] at h; exact h
+        have hcb : countDivs6 b ≤ 2 := by
+          have h := List.all_eq_true.mp coprime6_lt280 b (List.mem_range.mpr (by omega))
+          simp only [show b ≠ 0 by omega, ↓reduceIte, decide_eq_true_eq] at h; exact h
+        have hcc : countDivs6 c ≤ 2 := by
+          have h := List.all_eq_true.mp coprime6_lt280 c (List.mem_range.mpr (by omega))
+          simp only [show c ≠ 0 by omega, ↓reduceIte, decide_eq_true_eq] at h; exact h
+        have h6_le : 6 ≤ countDivs6 a + countDivs6 b + countDivs6 c := by
+          unfold countDivs6
+          rw [← listSum_add, ← listSum_add]
+          have h1 : listSum coprime6 (fun _ => 1) = 6 := by decide
+          rw [← h1]
+          apply listSum_le_congr; intro d hd
+          have hd_rng : 1 ≤ d ∧ d ≤ 13 := by
+            have h : coprime6.all (fun x => decide (1 ≤ x ∧ x ≤ 13)) = true := by decide
+            exact of_decide_eq_true (List.all_eq_true.mp h d hd)
+          by_cases h1a : blocksD p d a
+          · have hm : (a % d == 0) = true := beq_iff_eq.mpr (Nat.mod_eq_zero_of_dvd h1a.1)
+            simp only [hm, ↓reduceIte]; omega
+          · by_cases h2b : blocksD p d b
+            · have hm : (b % d == 0) = true := beq_iff_eq.mpr (Nat.mod_eq_zero_of_dvd h2b.1)
+              simp only [hm, ↓reduceIte]; omega
+            · by_cases h3c : blocksD p d c
+              · have hm : (c % d == 0) = true := beq_iff_eq.mpr (Nat.mod_eq_zero_of_dvd h3c.1)
+                simp only [hm, ↓reduceIte]; omega
+              · exact absurd ⟨d, hd_rng.1, Nat.le_trans hd_rng.2 hB13, h1a, h2b, h3c⟩ hex
+        omega
+    · exact checkNoCoverFull_sound hB1 ha1 haU hb1 hbU hbp hc1 hcU hcp hchk
+
+/-- **Sharpened Lemma 4.2 for ALL Primes `p ≥ 23`:** -/
+theorem divisor_obstruction_ge_23 {p L j a b c : Nat}
+    (hp : IsPrimeNat p) (hp23 : 23 ≤ p)
+    (hL : p - 3 ≤ 3 * L) (hj1 : 1 ≤ j) (hjU : j ≤ p - L)
+    (ha1 : 1 ≤ a) (haU : a < p)
+    (hb1 : 1 ≤ b) (hbU : b < j * p) (hbp : b % p ≠ 0)
+    (hc1 : 1 ≤ c) (hcU : c < j * p) (hcp : c % p ≠ 0)
+    (hcase : c = 1 ∨ p - 1 ≤ 2 * L + j) :
+    ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c := by
+  by_cases hp29 : 29 ≤ p
+  · obtain ⟨d, hd1, hdB, hna, hnb, hnc⟩ := divisor_obstruction hp hp29 hL hj1 hjU ha1 haU hb1 hbU hc1 hcU hcase
+    exact ⟨d, hd1, hdB, fun h => hna h.1, fun h => hnb h.1, fun h => hnc h.1⟩
+  · have hp23_eq : p = 23 := by
+      have h6 : p = 23 ∨ p = 24 ∨ p = 25 ∨ p = 26 ∨ p = 27 ∨ p = 28 := by omega
+      rcases h6 with rfl | rfl | rfl | rfl | rfl | rfl
+      · rfl
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 5 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 3 (by decide) with h | h <;> omega
+      · exfalso; rcases hp.2 2 (by decide) with h | h <;> omega
+    subst hp23_eq
+    exact divisor_obstruction_from_table table_23_19_17_ge9.1 (by omega) (by omega) (by omega) hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase
+
+/-- **Sharpened Lemma 4.2 for `p ∈ {17, 19}` whenever `L ≥ 9`:** -/
+theorem divisor_obstruction_17_19_ge9 {p L j a b c : Nat}
+    (hp1719 : p = 17 ∨ p = 19)
+    (hL9 : 9 ≤ L) (hj1 : 1 ≤ j) (hjU : j ≤ p - L)
+    (ha1 : 1 ≤ a) (haU : a < p)
+    (hb1 : 1 ≤ b) (hbU : b < j * p) (hbp : b % p ≠ 0)
+    (hc1 : 1 ≤ c) (hcU : c < j * p) (hcp : c % p ≠ 0)
+    (hcase : c = 1 ∨ p - 1 ≤ 2 * L + j) :
+    ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c := by
+  rcases hp1719 with rfl | rfl
+  · exact divisor_obstruction_from_table table_23_19_17_ge9.2.2 (by omega) hL9 (by omega) hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase
+  · exact divisor_obstruction_from_table table_23_19_17_ge9.2.1 (by omega) hL9 (by omega) hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase
+
 end MRST

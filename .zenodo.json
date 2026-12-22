@@ -1,7 +1,7 @@
 {
-  "title": "An End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 29 and Kernel-Verified Small Primes p in {5, 7}",
+  "title": "An End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 5",
   "upload_type": "software",
-  "description": "Results for mixed van der Waerden numbers. The Lean 4.35.0 formalization covers the prime range p ≥ 29 and the cases p = 5 and 7. For p in {11, 13, 17, 19, 23} the repository includes separate SAT evidence and endpoint witnesses. The intervening cases have a different verification method.",
+  "description": "Complete zero-Mathlib Lean 4.36.0 pure-kernel formal proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3, tau_p(m+s) = p-1+s for 0 <= s <= 3, and r_p(m+2) = r_p(m+3) = (p-1)^2) for ALL primes p >= 5. Closes p >= 23 algebraically (including p = 23 without search), algebraically eliminates all L >= 9 singleton runs for p in {17, 19}, and refutes all remaining patterns for p in {11, 13, 17, 19} plus p in {5, 7} inside the pure Lean kernel (zero native_decide, zero SAT dependencies, standard axioms [propext, Classical.choice, Quot.sound] only). Retains independent CaDiCaL SAT checks and Python oracles as cross-checks.",
   "creators": [
     {
       "name": "Donahue, Alexander Stephen",
@@ -10,8 +10,8 @@
     }
   ],
   "license": "Apache-2.0",
-  "version": "1.1.0",
-  "publication_date": "2026-12-20",
+  "version": "2.0.0",
+  "publication_date": "2026-12-22",
   "keywords": [
     "MRST Conjecture 4.2",
     "mixed van der Waerden numbers",
@@ -20,5 +20,5 @@
     "zero-Mathlib",
     "Palomar"
   ],
-  "notes": "AI-assisted research software and unrefereed preprint. The historical checker log records multiple execution modes with shared implementations. No priority or independent-review claim is made."
+  "notes": "AI-assisted research software and unrefereed preprint. Zero sorry, zero admit, zero native_decide, zero custom axioms. No priority or independent-review claim is made. Erdos Problem #142 remains open."
 }

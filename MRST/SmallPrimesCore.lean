@@ -476,13 +476,18 @@ private theorem surplus_sum_two_pair {p : Nat} (s : Nat → Nat)
   · exact ⟨x, y, hxy, hy_lt, hs_eq⟩
   · exact ⟨y, x, by omega, hx_lt, fun k hk => by rw [hs_eq k hk, Nat.add_comm]⟩
 
-/-- Master exclusion theorem for small primes (`p = 5` and `p = 7`):
-    connects `all_patterns_p*_ok` and `singlesLit*_complete` directly to
-    `∀ H, IsAPTransversal p (p*(p-1)+3) H → p + 2 ≤ countIcc (p*(p-1)+3) H`. -/
-theorem exclude_small_prime_from_certs {p : Nat} (hp : 5 ≤ p)
+/-- Guarded master exclusion theorem for small/middle primes:
+    only requires certificates on `(x, y)` pairs satisfying `guard x y = true`, provided `hguard`
+    rules out all remaining surplus patterns `(x, y)` (e.g., `maxRun ≥ 9` for `p ∈ {17, 19}`). -/
+theorem exclude_small_prime_from_certs_guarded {p : Nat} (hp : 5 ≤ p)
     (singlesFn : Nat → List (List Nat))
     (hsing_comp : ∀ u, 1 ≤ u → u < p → checkSinglesComplete p u (singlesFn u) = true)
-    (hcerts : ∀ x y, x ≤ y → y < p →
+    (guard : Nat → Nat → Bool)
+    (hguard : ∀ (H : Nat → Bool) (x y : Nat),
+      IsAPTransversal p (p * (p - 1) + 3) H → countIcc (p * (p - 1) + 3) H = p + 1 →
+      x ≤ y → y < p → (∀ k < p - 1, blockCount H p 0 k = expectedOcc p x y k) →
+      guard x y = true)
+    (hcerts : ∀ x y, x ≤ y → y < p → guard x y = true →
       ∃ parts cert, validPattern p x y parts = true ∧
         checkCert p (p * (p - 1) + 3) singlesFn parts [] cert = true) :
     ∀ H : Nat → Bool, IsAPTransversal p (p * (p - 1) + 3) H → p + 2 ≤ countIcc (p * (p - 1) + 3) H := by
@@ -539,7 +544,11 @@ theorem exclude_small_prime_from_certs {p : Nat} (hp : 5 ≤ p)
       by_cases h : k < p - 1
       · have := hocc_ge k h; simp [surp, h] at hs ⊢; omega
       · simp [surp, h] at hs ⊢; omega
-    obtain ⟨parts, cert, hvp, hchk⟩ := hcerts x y hxy hy_lt
+    have hguard_xy : guard x y = true :=
+      hguard H x y htr hcnt hxy hy_lt (fun k hk => by
+        have h1 := hocc_eq k (by omega)
+        simpa [occ, hk] using h1)
+    obtain ⟨parts, cert, hvp, hchk⟩ := hcerts x y hxy hy_lt hguard_xy
     have ⟨hvp1, hvp2⟩ := (Bool.and_eq_true _ _).mp hvp
     apply checkCert_sound htr cert parts [] hchk
     · -- Coverage invariant: every hit `z ∈ [1, N]` lies in some part's interval!
@@ -741,5 +750,18 @@ theorem exclude_small_prime_from_certs {p : Nat} (hp : 5 ≤ p)
         · intro z hlo hhi hHz
           unfold partInterval at hlo hhi; simp only [hsb_f, Bool.false_eq_true, ↓reduceIte] at hlo hhi
           exact (hsp.1 z).mpr ⟨hlo, hhi, hHz⟩
+
+/-- Master exclusion theorem for small primes (`p = 5` and `p = 7`):
+    connects `all_patterns_p*_ok` and `singlesLit*_complete` directly to
+    `∀ H, IsAPTransversal p (p*(p-1)+3) H → p + 2 ≤ countIcc (p*(p-1)+3) H`. -/
+theorem exclude_small_prime_from_certs {p : Nat} (hp : 5 ≤ p)
+    (singlesFn : Nat → List (List Nat))
+    (hsing_comp : ∀ u, 1 ≤ u → u < p → checkSinglesComplete p u (singlesFn u) = true)
+    (hcerts : ∀ x y, x ≤ y → y < p →
+      ∃ parts cert, validPattern p x y parts = true ∧
+        checkCert p (p * (p - 1) + 3) singlesFn parts [] cert = true) :
+    ∀ H : Nat → Bool, IsAPTransversal p (p * (p - 1) + 3) H → p + 2 ≤ countIcc (p * (p - 1) + 3) H :=
+  exclude_small_prime_from_certs_guarded hp singlesFn hsing_comp (fun _ _ => true)
+    (fun _ _ _ _ _ _ _ _ => rfl) (fun x y hxy hy _ => hcerts x y hxy hy)
 
 end MRST

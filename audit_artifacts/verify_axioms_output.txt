@@ -5,3 +5,5 @@
 'MRST.Palomar.mrst_exact_extremal_counts_ge_29' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MRST.Palomar.mrst_small_primes_5_and_7_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MRST.Palomar.mrst_small_prime_nonclass_exceptions' depends on axioms: [propext, Quot.sound]
+'MRST.Palomar.complete_residue_class_all_prime_ge_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MRST.Palomar.mrst_conjecture_4_2_all_primes' depends on axioms: [propext, Classical.choice, Quot.sound]

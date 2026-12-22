@@ -1,7 +1,7 @@
 # Project manifest for the Build Standard for LLMs v1.2.0.
 standard: "1.2.0"
 name: "erdos142-mrst-all-prime"
-description: "Mixed van der Waerden thresholds for primes. Lean 4.35.0 proofs at 5, 7 and all primes p >= 29, with direct SAT checks at 11, 13, 17, 19 and 23. Erdős #142 remains open."
+description: "Complete zero-Mathlib Lean 4.36.0 pure-kernel proof of MRST Conjecture 4.2 for ALL primes p >= 5 (zero native_decide, zero SAT dependencies). Erdős #142 remains open."
 owner: "Alexander Stephen Donahue (0thernes)"
 year: "2026"
 project_type: research
@@ -64,7 +64,7 @@ items:
   A38: {status: n/a, note: "No user interface"}
   A39: {status: done}
   A40: {status: n/a, note: "Repo ships deterministic Lean 4 proofs and Python oracles; no runtime AI calls"}
-  A41: {status: n/a, note: "Version 1.1.0 research release"}
+  A41: {status: n/a, note: "Version 2.0.0 research release"}
   A42: {status: done}
   A43: {status: n/a, note: "Executable examples and witnesses embedded in Challenge.lean and scripts/oracle_verify.py"}
   A44: {status: n/a, note: "Terminology defined in paper/main.tex and STATEMENT_FIDELITY.md"}

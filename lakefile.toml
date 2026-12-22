@@ -1,5 +1,5 @@
 name = "mrst_all_prime_zero_mathlib"
-version = "1.1.0"
+version = "2.0.0"
 defaultTargets = ["MRST", "Solution", "VerifyAxioms"]
 
 [leanOptions]

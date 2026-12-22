@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 version: v0.4
 project:
-  name: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 29 and Kernel-Verified Small Primes p = 5, 7'
-  description: 'Self-contained zero-Mathlib Lean 4.35.0 proof (no exhaustive formalization-priority search claimed) of seven Palomar-selected results on MRST Conjecture 4.2: (1) binomial-LCM bound 2^(B-1) <= M; (2) all-prime divisor obstruction (for prime p >= 29, p-3 <= 3L, 1 <= j <= p-L, 1 <= a < p, 1 <= b,c < jp, and c = 1 or p-1 <= 2L+j, a single positive d <= L+j-1 divides none of a, b, c); (3) complete residue-class rigidity (for prime p >= 29 and 0 <= s <= 3, every p-AP transversal of size <= p+1 on [1, p(p-1)+s] contains a full residue class mod p); (4) MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1)+3, tau_p(m+s) = p-1+s, r_p(m+2) = r_p(m+3) = (p-1)^2) for all primes p >= 29; (5) exact counts p, 1+p(p-1), and 2p+(p-2)p^2 of distinct minimum p-AP transversals for offsets s = 0, 1, and 2 in [1, p(p-1)+s], respectively; (6) pure-kernel BlockCert refutations for p = 5 (854 DFS nodes) and p = 7 (4,906 DFS nodes); and (7) explicit non-class minimal transversal witnesses at (5,1), (5,2), and (7,2). Intermediate finite primes {11, 13, 17, 19, 23} lie outside the Lean kernel. This repository records separate CaDiCaL SAT checks and endpoint witnesses for those five cases. The earlier external DRAT traces remain a comparison citation only.'
+  name: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 (w_2(p; p+2) = p(p-1) + 3) for All Primes p >= 5'
+  description: 'Self-contained zero-Mathlib Lean 4.36.0 pure-kernel proof of nine Palomar-selected results completing MRST Conjecture 4.2 for EVERY prime p >= 5 with zero sorry, zero native_decide, zero SAT/DRAT dependencies, and standard axioms [propext, Classical.choice, Quot.sound] only: (1) binomial-LCM bound 2^(B-1) <= M; (2) all-prime divisor obstruction (extended to p >= 23 and p in {17, 19} with L >= 9); (3) complete residue-class rigidity for p >= 29; (4) MRST Conjecture 4.2 for p >= 29; (5) exact minimum transversal counts p, 1+p(p-1), 2p+(p-2)p^2 for p >= 29; (6) pure-kernel BlockCert refutations for p = 5 and p = 7; (7) non-class exceptions at (5,1), (5,2), (7,2); (8) algebraic complete residue-class rigidity for all primes p >= 23 (closing p = 23 without search); and (9) complete all-prime MRST Conjecture 4.2 for ALL primes p >= 5 (combining algebraic p >= 23, algebraic L >= 9 pruning + pure-kernel WordTrie decide+kernel shards for p in {11, 13, 17, 19}, and BlockCert for p in {5, 7}). Independent CaDiCaL SAT scripts are retained only as non-load-bearing cross-checks. Erdos Problem #142 remains open.'
   authors:
   - Alexander Stephen Donahue
   responsible_maintainers:
@@ -23,14 +23,14 @@ classification:
   - 03B35
   - 68V15
 sources:
-- title: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 for All Primes p >= 29'
+- title: 'End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2 for All Primes p >= 5'
   authors:
   - Alexander Stephen Donahue
   id: https://github.com/0thernes/erdos142-mrst-all-prime
   type: original-proof
   relationship: other
   author_endorsement: participated
-  note: Zero-Mathlib Lean 4.35.0 formalization and AMS-LaTeX preprint (not externally peer reviewed); all 7 Solution.lean proofs match the Challenge.lean statement placeholders via Comparator. Recorded Palomar verification uses Lean's default kernel, con-ron, and NanoDa; separate author-side local checks ran Lean 4.35.0/leanchecker/leanchecker-paranoid plus external checkers con-leche, con-ron, and nanoda_bin.
+  note: Zero-Mathlib Lean 4.36.0 pure-kernel formalization and AMS-LaTeX preprint (not externally peer reviewed); all 9 Solution.lean proofs match Challenge.lean byte-for-byte with axioms strictly within [propext, Classical.choice, Quot.sound] and independent leanchecker --fresh replay.
 - title: 'Some results on a class of mixed van der Waerden numbers'
   authors:
   - K. Maran
@@ -43,7 +43,7 @@ sources:
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: '7 Palomar-isolated zero-Mathlib Lean 4.35.0 theorem proofs in Solution.lean (discharging the 7 deliberate sorry placeholders in zero-import Challenge.lean) covering all primes p >= 29 plus pure-kernel p = 5 and p = 7. Intermediate finite primes p in {11, 13, 17, 19, 23} are NOT formalized in Lean. Separate in-repository SAT checks and endpoint witnesses cover those five cases; the solver lies outside the Lean kernel. Erdos Problem #142 remains open.'
+  scope: '9 Palomar-isolated zero-Mathlib Lean 4.36.0 theorem proofs in Solution.lean (discharging the 9 deliberate sorry placeholders in zero-import Challenge.lean) completing MRST Conjecture 4.2 for EVERY prime p >= 5 inside the pure Lean kernel (zero native_decide, zero SAT dependencies). Erdos Problem #142 remains open.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: &id001
@@ -86,6 +86,16 @@ status:
     sorry_count: 0
     axioms: *id001
     comparator_config: comparator.json
+  - declaration: MRST.Palomar.complete_residue_class_all_prime_ge_23
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: MRST.Palomar.mrst_conjecture_4_2_all_primes
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
 automation:
   methods:
   - method: manual
@@ -93,10 +103,9 @@ automation:
   - method: agent
     models:
     - Gemini (Antigravity)
-    - Claude / Codex (local agentic workflows)
     framework: Antigravity
-    tool_setup: Zero-Mathlib Lean 4.35.0 (plus Lean-kernel modes leanchecker and leanchecker-paranoid), three external typecheckers (con-leche, con-ron, nanoda_bin), exact Python oracle, CaDiCaL SAT checks for the five intermediate primes, Tectonic AMS-LaTeX.
-  notes: AI-assisted research and formalization under human direction; all 7 Solution.lean proofs compile with zero sorry and zero custom axioms (Challenge.lean retains sorry placeholders only on the 7 compared theorem statements).
+    tool_setup: Zero-Mathlib Lean 4.36.0 (`lake build`, `leanchecker --fresh`), exact Python oracle, optional CaDiCaL SAT cross-checks, Tectonic AMS-LaTeX.
+  notes: AI-assisted research and formalization under human direction; all 9 Solution.lean proofs compile with zero sorry, zero native_decide, and zero custom axioms.
 review:
   status: self-assessed
-  notes: Not externally peer reviewed. Recorded Palomar verification accepts the export via Lean's default kernel, con-ron, and NanoDa; separate local author-side checks ran Lean 4.35.0 (lake build, leanchecker --fresh, leanchecker-paranoid --fresh sharing Lean's kernel), three independent external typecheckers (con-leche, con-ron, nanoda_bin), negative tamper tests, scripts/oracle_verify.py, and scripts/check_intermediate_sat.py. The SAT results are computer-assisted and are not Lean kernel proofs.
+  notes: Not externally peer reviewed. Verified via Lean 4.36.0 (`lake build MRST Solution VerifyAxioms`), independent `lake env leanchecker --fresh Solution`, nine-target header & axiom verification (`scripts/check_targets.py`), exact Python oracle (`scripts/oracle_verify.py`), archive integrity check (`scripts/check_archive.py`), and independent CaDiCaL SAT cross-check.

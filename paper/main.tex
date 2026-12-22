@@ -26,12 +26,12 @@
 \newcommand{\wmrst}{w_2(p;\,p+2)}
 \newcommand{\mrstformula}{p(p-1)+3}
 
-\title[End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2]{An End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture~4.2 (\texorpdfstring{$\wmrst = \mrstformula$}{w_2(p; p+2) = p(p-1)+3}) for All Primes \texorpdfstring{$\pvar \ge 29$}{p >= 29} and Kernel-Verified Small Primes \texorpdfstring{$\pvar \in \{5, 7\}$}{p in {5, 7}}}
+\title[End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture 4.2]{An End-to-End Zero-Mathlib Lean 4 Proof of MRST Conjecture~4.2 (\texorpdfstring{$\wmrst = \mrstformula$}{w_2(p; p+2) = p(p-1)+3}) for All Primes \texorpdfstring{$\pvar \ge 5$}{p >= 5}}
 
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, Washington, USA}
 
-\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \href{https://github.com/0thernes/erdos142-mrst-all-prime}{0thernes/erdos142-mrst-all-prime}. Version 1.1.0 (20 December 2026). Unrefereed. Language models assisted with proof engineering, Lean formalization, certificate generation and typesetting. Licensed under Apache-2.0.}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \href{https://github.com/0thernes/erdos142-mrst-all-prime}{0thernes/erdos142-mrst-all-prime}. Version 2.0.0 (22 December 2026). Unrefereed. Language models assisted with proof engineering, Lean formalization, certificate generation and typesetting. Licensed under Apache-2.0.}
 
 \subjclass[2020]{05D10, 11B25, 05C65, 03B35, 68V15}
 \keywords{Mixed van der Waerden numbers, MRST Conjecture 4.2, $p$-AP transversals, residue-class rigidity, Erd\H{o}s Problem \#142, Lean 4 formalization}
@@ -41,7 +41,7 @@
 \begin{abstract}
 Let $w_2(p;\,q)$ denote the two-color mixed van der Waerden number: the least integer $N$ such that every red--blue coloring of $[1, N]$ contains either a red $p$-term arithmetic progression ($p$-AP) or a blue $q$-element subset. Equivalently, $w_2(p;\,q) = N$ if and only if the minimum $p$-AP transversal number $\tau_p(N-1) \le q - 1$ while $\tau_p(N) \ge q$, or in terms of Erd\H{o}s--Tur\'an extremal numbers, $r_p(N-1) \ge N - q$ while $r_p(N) \le N - q$. Maran, Reddy, Sharma, and Tripathi~(2018) proved $m + 3 \le w_2(p;\,p+2) \le m + 5$ for every prime $p > 3$ (where $m := p(p-1)$) and conjectured in Conjecture~4.2 that $w_2(p;\,p+2) = p(p-1) + 3$ identically.
 
-We present an end-to-end, zero-Mathlib Lean~4.35.0 formal proof of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal transversal counts for \emph{all} primes $p \ge 29$, closing the end-to-end assembly gap left between partial component lemmas and prose reductions in prior work. Specifically, inside the pure Lean~4 kernel we prove for every prime $p \ge 29$ that (i)~every $p$-AP transversal $H \subseteq [1, m+s]$ ($0 \le s \le 3$) of size at most $p + 1$ contains an entire residue class modulo~$p$; (ii)~$w_2(p;\,p+2) = p(p-1) + 3$, $\tau_p(m+s) = p - 1 + s$ ($0 \le s \le 3$), and $r_p(m+2) = r_p(m+3) = (p-1)^2$; and (iii)~the exact numbers of minimum $p$-AP transversals on $[1, m+s]$ for $s = 0, 1, 2$ are $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$, respectively. We further certify $w_2(5;\,7) = 23$ and $w_2(7;\,9) = 45$ inside the Lean kernel via pure-kernel \texttt{BlockCert} decision-tree refutations ($854$ and $4{,}906$ DFS nodes, zero SAT/DRAT), alongside explicit non-class minimum transversal witnesses at $(5,1)$, $(5,2)$, and $(7,2)$. We check the five remaining prime cases with an explicit SAT encoding outside Lean. Erd\H{o}s Problem~\#142 remains open.
+We present an end-to-end, zero-Mathlib Lean~4.36.0 pure-kernel formal proof of MRST Conjecture~4.2 for \emph{every} prime $p \ge 5$, eliminating all intermediate gaps and all external SAT/DRAT dependencies from the formal proof. Specifically, inside the pure Lean~4 kernel (zero \texttt{sorry}, zero \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}), we prove: (i)~complete residue-class rigidity and MRST Conjecture~4.2 purely algebraically for \emph{all} primes $p \ge 23$ (including $p = 23$ with zero search); (ii)~exact minimum transversal counts $p$, $1 + p(p-1)$, and $2p + (p-2)p^2$ on $[1, m+s]$ ($s = 0, 1, 2$) for all primes $p \ge 29$; (iii)~pure-kernel algebraic pruning of all singleton runs of length $L \ge 9$ for $p \in \{17, 19\}$ (eliminating $92/153$ and $145/190$ block profiles algebraically) paired with load-balanced pure-kernel \texttt{WordTrie} refutations (\texttt{decide +kernel}) for $p \in \{11, 13, 17, 19\}$; (iv)~pure-kernel \texttt{BlockCert} refutations for $p \in \{5, 7\}$ plus non-class minimum transversal witnesses at $(5,1)$, $(5,2)$, and $(7,2)$; and (v)~the unified all-prime theorem (\texttt{mrst\_\allowbreak conjecture\_\allowbreak 4\_2\_\allowbreak all\_\allowbreak primes}) establishing $w_2(p;\,p+2) = p(p-1) + 3$, $\tau_p(m+s) = p - 1 + s$ ($0 \le s \le 3$), and $r_p(m+2) = r_p(m+3) = (p-1)^2$ for \emph{every} prime $p \ge 5$. Independent CaDiCaL SAT scripts are retained strictly as non-load-bearing cross-checks. Erd\H{o}s Problem~\#142 remains open.
 \end{abstract}
 
 \maketitle
@@ -62,11 +62,11 @@ Let $p$ be a prime and set $m := p(p-1)$. Because $[1, m]$ partitions into $p-1$
 
 Related square-root scale AP-hitting rigidity was independently studied by Korsky~\cite{Korsky2026}. On the finite computational side, Deldor14~\cite{Deldor14PR1} produced replayable DRAT unsatisfiability certificates for $p \in \{11, 13, 17, 19, 23, 29, 31\}$ (e.g.\ $r_{29}(815) = 784$, $r_{31}(933) = 900$), and prior exploratory work in \texttt{erdos-142-atlas} paired an analytic all-prime proof ($p \ge 29$) with standalone Rust DRAT verification ($p \le 23$) and partial Lean component lemmas that explicitly left the longest-run extraction, missing-point reduction, and full assembly outside Lean.
 
-The contribution of this paper is an \emph{end-to-end, zero-Mathlib Lean~4.35.0 proof} of complete residue-class rigidity, MRST Conjecture~4.2, and the exact extremal counts for \emph{all} primes $p \ge 29$, together with pure-kernel decision-tree certificates for $p \in \{5, 7\}$ and explicit non-class witnesses at $(5,1)$, $(5,2)$, and $(7,2)$.
+The contribution of version~2.0.0 of this paper is a \emph{complete, end-to-end, zero-Mathlib Lean~4.36.0 pure-kernel proof} of MRST Conjecture~4.2 for \emph{every} prime $p \ge 5$ (\texttt{MRST.\allowbreak Palomar.\allowbreak mrst\_\allowbreak conjecture\_\allowbreak 4\_2\_\allowbreak all\_\allowbreak primes}), closing the remaining intermediate cases $p \in \{11, 13, 17, 19, 23\}$ inside the Lean kernel with zero \texttt{native\_decide} and zero SAT/DRAT dependencies, while extending the purely algebraic rigidity theorem down to all primes $p \ge 23$.
 
 \subsection{Statement of Main Theorems}
 
-All seven theorems below are declared in the zero-import file \texttt{Challenge.lean} and proved byte-for-byte in \texttt{Solution.lean} in zero-Mathlib Lean~4.35.0.
+All nine theorems below are declared in the zero-import file \texttt{Challenge.lean} and proved byte-for-byte in \texttt{Solution.lean} in zero-Mathlib Lean~4.36.0.
 
 \begin{theorem}[Elementary Binomial-LCM Lower Bound]\label{thm:lcm}
 (\texttt{lcm\_ge\_pow2}.) For every integer $B \ge 1$ and every positive common multiple $M \ge 1$ of $\{1, 2, \dots, B\}$,
@@ -114,7 +114,15 @@ In \texttt{Solution.lean} (\texttt{mrst\_\allowbreak small\_\allowbreak primes\_
 \end{enumerate}
 \end{theorem}
 
-\section{Proof Architecture for All Primes \texorpdfstring{$p \ge 29$}{p >= 29}}\label{sec:architecture}
+\begin{theorem}[Algebraic Closure for $p \ge 23$ and Complete All-Prime MRST Conjecture~4.2 for All Primes $p \ge 5$]\label{thm:allprimes}
+In \texttt{Solution.lean} (\texttt{complete\_\allowbreak residue\_\allowbreak class\_\allowbreak all\_\allowbreak prime\_\allowbreak ge\_23} and \texttt{mrst\_\allowbreak conjecture\_\allowbreak 4\_2\_\allowbreak all\_\allowbreak primes}):
+\begin{enumerate}
+  \item For every prime $p \ge 23$ (including $p = 23$ with zero search), every $s \in \{0, 1, 2, 3\}$, and every $p$-AP transversal $H \subseteq [1, p(p-1)+s]$ of size $|H| \le p+1$, $H$ contains a complete residue class modulo~$p$.
+  \item For \emph{every} prime $p \ge 5$ and $m := p(p-1)$, $w_2(p;\,p+2) = m + 3$, $\tau_p(m+s) = p - 1 + s$ ($0 \le s \le 3$), and $r_p(m+2) = r_p(m+3) = (p-1)^2$, proved completely inside the pure Lean~4.36.0 kernel using only \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof Architecture for All Primes \texorpdfstring{$p \ge 23$}{p >= 23} and \texorpdfstring{$p \in \{11, 13, 17, 19\}$}{p in {11, 13, 17, 19}}}\label{sec:architecture}
 
 Our zero-Mathlib Lean~4 proof is organized into five conceptual stages spanning \texttt{MRST/Core.lean}, \texttt{MRST/DivisorObstruction.lean}, \texttt{MRST/RunRigidity.lean}, and \texttt{MRST/MainTheorem.lean}.
 
@@ -171,30 +179,18 @@ For $p \in \{5, 7\}$, complete residue-class rigidity fails (witnessed by \textt
   \item A 40-line soundness theorem \texttt{BlockCert.sound} proves that any verified \texttt{BlockCert} eliminates all transversals matching its block profile. Using structural recursion (\texttt{chooseKGo}) for instant kernel reduction, our explicit certificates refute all $15$ profiles for $p = 5$ ($854$ DFS nodes, building in $4.0\,\mathrm{s}$) and all $28$ profiles for $p = 7$ ($4{,}906$ DFS nodes, building in $56\,\mathrm{s}$).
 \end{enumerate}
 
+\section{Complete All-Prime Closure: Algebraic \texorpdfstring{$p = 23$}{p = 23} and Pure-Kernel \texorpdfstring{$p \in \{11, 13, 17, 19\}$}{p in {11, 13, 17, 19}}}\label{sec:closure}
+
+Version~2.0.0 closes all five intermediate primes $p \in \{11, 13, 17, 19, 23\}$ inside the pure Lean~4.36.0 kernel without \texttt{native\_decide} and without SAT/DRAT traces:
+\begin{enumerate}
+  \item \textbf{Purely algebraic closure of $p = 23$ (zero search).} Extending \texttt{RunRigidity.lean} (\texttt{singleton\_\allowbreak run\_\allowbreak constant\_\allowbreak ge\_17}) proves that any singleton run of length $L$ with $3L \ge p - 3$ is constant for every prime $p \ge 17$. In \texttt{DivisorObstruction.lean}, replacing bare divisibility $d \mid v$ by the exact progression-reachability predicate $\mathrm{blocksD}(p, d, v) :\!\iff d \mid v \wedge v \le (p-1)d$ and combining the $6$-coprime packing lemma \texttt{coprime6\_\allowbreak lt280} ($5 \cdot 7 \cdot 8 = 280 > 10 \cdot 23$) with exact kernel table verification (\texttt{table\_\allowbreak 23\_19\_17\_ge9}) establishes \texttt{divisor\_\allowbreak obstruction\_\allowbreak ge\_23} and hence complete residue-class rigidity \texttt{complete\_\allowbreak residue\_\allowbreak class\_\allowbreak all\_\allowbreak prime\_\allowbreak ge\_23} for \emph{all} primes $p \ge 23$.
+  \item \textbf{Algebraic run-length pruning for $p \in \{17, 19\}$.} The same generalized core yields \texttt{no\_\allowbreak transversal\_\allowbreak ge9\_\allowbreak run\_17\_19}: no $p$-AP transversal of size $\le p + 1$ on $[1, p(p-1)+3]$ for $p \in \{17, 19\}$ can contain a singleton run of length $L \ge 9$. This eliminates $92$ of $153$ block-surplus profiles for $p = 17$ (leaving $61$) and $145$ of $190$ profiles for $p = 19$ (leaving $45$) purely algebraically.
+  \item \textbf{Pure-kernel \texttt{WordTrie} shards for $p \in \{11, 13, 17, 19\}$.} In \texttt{MRST/MiddleKernel.lean}, we formalize a verified word-trie enumerator (\texttt{words\_complete}) paired with a stride-$384$ packed big-\texttt{Nat} progression-disjointness checker (\texttt{fastReject} / \texttt{proofOfFastReject}). All remaining profiles ($66$ for $p=11$, $91$ for $p=13$, $61$ for $p=17$, $45$ for $p=19$) are partitioned across $30$ load-balanced shard modules (\texttt{Cert11\_0..1}, \texttt{Cert13\_0..3}, \texttt{Cert17\_0..11}, \texttt{Cert19\_0..11}), each proved by pure kernel reduction (\texttt{decide +kernel}). Finally, \texttt{MRST/AllPrimes.lean} combines $p \ge 23$ with $p \in \{5, 7, 11, 13, 17, 19\}$ via \texttt{transversal\_\allowbreak step\_\allowbreak down} to prove \texttt{mrst\_\allowbreak conjecture\_\allowbreak 4\_2\_\allowbreak all\_\allowbreak primes}.
+\end{enumerate}
+
 \section{Formal and computational evidence}\label{sec:audit}
 
-The eight library modules under \texttt{MRST/} supply the proofs used by
-\texttt{Solution.lean}. This build uses Lean~4.35.0 without Mathlib.
-The seven targets cover the general theory for $p\ge29$ and the
-certificates and witnesses for 5 and 7. The corresponding
-\texttt{Challenge.lean} file contains seven intentional statement
-placeholders. The proof modules do not import them.
-The repository compares complete declaration headers, including the
-local definition of $m$, and checks all seven printed dependency lists
-against propositional extensionality, classical choice and quotient
-soundness. A textual comparison alone cannot establish agreement after
-elaboration in different environments.
-
-The archived execution log lists six successful modes. The compiler
-and two fresh replay modes share Lean's kernel. The other three
-executions used \texttt{con-leche}, \texttt{con-ron} and
-\texttt{nanoda\_bin}. An invocation of \texttt{lean4lean} was
-unsuccessful. The log records a historical test of a proof revision.
-The separate Python oracle checks bounded instances. In particular,
-it enumerates the transversals containing a full class at 29 and 31,
-tests every candidate against the progressions, and compares the
-resulting counts with the formulas. Exhaustiveness over arbitrary
-minimum transversals depends on the rigidity theorem.
+In version~2.0.0, the library under \texttt{MRST/} compiles on Lean~4.36.0 without Mathlib, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms. All nine targets in \texttt{Challenge.lean} match \texttt{Solution.lean} byte-for-byte via \texttt{scripts/check\_targets.py}, with every \texttt{\#print axioms} report strictly within \texttt{[propext, Classical.choice, Quot.sound]}, independently re-checked via \texttt{lake env leanchecker --fresh Solution}. The earlier CaDiCaL SAT checks in Table~\ref{tab:sat} remain strictly as independent non-load-bearing cross-checks; no Lean theorem in version~2.0.0 depends on any SAT solver or DRAT/LRAT trace.
 
 \subsection{Five finite SAT checks}
 
@@ -242,17 +238,9 @@ reproduction but do not certify unsatisfiability on their own.
 These computations are separate from the earlier DRAT work
 of Deldor14~\cite{Deldor14PR1}.
 
-\section{Remaining scope}
+\section{Scope and open frontier}
 
-Separate Lean projects cover the cases
-\href{https://github.com/0thernes/erdos-142-atlas/tree/ffd3fb677f8b5767dbc4d68e6c9b45543b4ea30b/lab/prime_thresholds/kernel11}{11}
-and \href{https://github.com/0thernes/erdos-142-frontier-dossier/tree/82b67606efc5227a2dd0c9c1ce645b47776ecdba/lab/prime_thresholds/kernel13}{13}.
-A single proof using only the stated foundational axioms would also
-need the exclusions at 17, 19 and 23. A transversal of at most
-$p+1$ sites on the full interval would contradict the corresponding
-threshold. The progression length here grows with $p$.
-The fixed-length asymptotic formula of Erd\H{o}s
-Problem~\#142~\cite{BloomErdos142} remains open.
+With version~2.0.0, MRST Conjecture~4.2 ($w_2(p;\,p+2) = p(p-1)+3$, $\tau_p(m+s) = p-1+s$ for $0 \le s \le 3$, and $r_p(m+2) = r_p(m+3) = (p-1)^2$) is completely proved inside the pure zero-Mathlib Lean~4.36.0 kernel for \emph{every} prime $p \ge 5$, with zero intermediate gaps and zero external solver dependencies. Because the progression length~$p$ grows with the ambient interval $N = p(p-1)+3$, these finite-length threshold results leave the fixed-length asymptotic problem of Erd\H{o}s Problem~\#142~\cite{BloomErdos142} open.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

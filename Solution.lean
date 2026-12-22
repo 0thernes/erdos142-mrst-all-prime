@@ -5,7 +5,7 @@ Author: Alexander Stephen Donahue (Independent Researcher, Spokane, WA, USA)
 ORCID: 0009-0006-8168-9648
 
 PALOMAR SOLUTION FILE (`Solution.lean`) — Pillar 5.
-Discharges all 7 headline targets from `Challenge.lean` with byte-exact signatures,
+Discharges all 9 headline targets from `Challenge.lean` with byte-exact signatures,
 zero `sorry`, zero `admit`, zero `native_decide`, zero `bv_decide`, and standard axioms only.
 -/
 module
@@ -56,7 +56,7 @@ def except5_1 : Nat → Bool := fun x => ([5, 6, 7, 12, 17] : List Nat).contains
 def except5_2 : Nat → Bool := fun x => ([1, 6, 11, 16, 17, 18] : List Nat).contains x
 def except7_2 : Nat → Bool := fun x => ([7, 14, 21, 28, 35, 36, 37, 38] : List Nat).contains x
 
-/-! ### Headline Theorems (7 Targets — Byte-Exact Match to `Challenge.lean`) -/
+/-! ### Headline Theorems (9 Targets — Byte-Exact Match to `Challenge.lean`) -/
 
 /-- Target 1: Binomial-LCM lower bound `2^(B - 1) ≤ M` for any positive common multiple `M` of `1, ..., B`. -/
 theorem lcm_ge_pow2 (B M : Nat) (hB : 1 ≤ B) (hM : 1 ≤ M)
@@ -133,5 +133,31 @@ theorem mrst_small_prime_nonclass_exceptions :
     (IsAPTransversal 5 22 except5_2 ∧ countIcc 22 except5_2 = 6 ∧ ¬ HasFullClass 5 22 except5_2) ∧
     (IsAPTransversal 7 44 except7_2 ∧ countIcc 44 except7_2 = 8 ∧ ¬ HasFullClass 7 44 except7_2) :=
   MRST.mrst_small_prime_nonclass_exceptions
+
+/-- Target 8: **COMPLETE RESIDUE-CLASS RIGIDITY FOR ALL PRIMES `p ≥ 23`** (purely algebraic,
+    closing `p = 23` without search or SAT): for every prime `p ≥ 23`, every `0 ≤ s ≤ 3`, and
+    every `p`-AP transversal `H ⊆ [1, p(p - 1) + s]` of size `≤ p + 1`, `H` contains a full
+    residue class modulo `p`. -/
+theorem complete_residue_class_all_prime_ge_23 (p s : Nat) (H : Nat → Bool)
+    (hp : IsPrimeNat p) (hp23 : 23 ≤ p) (hs : s ≤ 3)
+    (htr : IsAPTransversal p (p * (p - 1) + s) H)
+    (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1) :
+    HasFullClass p (p * (p - 1) + s) H :=
+  MRST.complete_residue_class_all_prime_ge_23 hp hp23 hs htr hsize
+
+/-- Target 9: **COMPLETE ALL-PRIME MRST CONJECTURE 4.2 (`∀ p prime ≥ 5`, ZERO GAPS, PURE KERNEL)**:
+    for EVERY prime `p ≥ 5` (`p = 5, 7, 11, 13, 17, 19` and all `p ≥ 23`), setting `m := p * (p - 1)`:
+    `w_2(p; p + 2) = m + 3`, `τ_p(m + s) = p - 1 + s` (`0 ≤ s ≤ 3`), and `r_p(m + 2) = r_p(m + 3) = (p - 1)^2`. -/
+theorem mrst_conjecture_4_2_all_primes (p : Nat) (hp : IsPrimeNat p) (hp5 : 5 ≤ p) :
+    let m := p * (p - 1)
+    (∃ H, IsAPTransversal p (m + 2) H ∧ countIcc (m + 2) H = p + 1) ∧
+    (∀ H, IsAPTransversal p (m + 3) H → p + 2 ≤ countIcc (m + 3) H) ∧
+    (∀ s ≤ 3, (∃ H, IsAPTransversal p (m + s) H ∧ countIcc (m + s) H = p - 1 + s) ∧
+              (∀ H, IsAPTransversal p (m + s) H → p - 1 + s ≤ countIcc (m + s) H)) ∧
+    (∃ A, IsAPFree p (m + 2) A ∧ countIcc (m + 2) A = (p - 1) * (p - 1)) ∧
+    (∀ A, IsAPFree p (m + 2) A → countIcc (m + 2) A ≤ (p - 1) * (p - 1)) ∧
+    (∃ A, IsAPFree p (m + 3) A ∧ countIcc (m + 3) A = (p - 1) * (p - 1)) ∧
+    (∀ A, IsAPFree p (m + 3) A → countIcc (m + 3) A ≤ (p - 1) * (p - 1)) :=
+  MRST.mrst_conjecture_4_2_all_primes hp hp5
 
 end MRST.Palomar

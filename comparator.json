@@ -8,7 +8,9 @@
     "MRST.Palomar.mrst_conjecture_4_2_all_prime_ge_29",
     "MRST.Palomar.mrst_exact_extremal_counts_ge_29",
     "MRST.Palomar.mrst_small_primes_5_and_7_exact",
-    "MRST.Palomar.mrst_small_prime_nonclass_exceptions"
+    "MRST.Palomar.mrst_small_prime_nonclass_exceptions",
+    "MRST.Palomar.complete_residue_class_all_prime_ge_23",
+    "MRST.Palomar.mrst_conjecture_4_2_all_primes"
   ],
   "permitted_axioms": [
     "propext",

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "comparator.json").read_text(encoding="utf8"))
 NAMES = CONFIG["theorem_names"]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-if len(set(NAMES)) != 7 or len(NAMES) != 7 or set(CONFIG["permitted_axioms"]) != ALLOWED:
+if len(set(NAMES)) != 9 or len(NAMES) != 9 or set(CONFIG["permitted_axioms"]) != ALLOWED:
     raise ValueError("Unexpected targets or allowed axioms")
 
 
@@ -80,7 +80,7 @@ def main():
     expect_failure(check_reports, archived.split("\n", 1)[1])
     expect_failure(check_reports, archived + "\n" + archived)
     source = "fresh and archived" if len(sys.argv) == 2 else "archived only"
-    print(f"PASS. Seven theorem headers, seven dependency lists ({source}), four negative controls.")
+    print(f"PASS. Nine theorem headers, nine dependency lists ({source}), four negative controls.")
 
 
 if __name__ == "__main__":

@@ -107,8 +107,8 @@ theorem hasFullClass_of_reflect {p N : Nat} {H : Nat → Bool}
 
 /-! ### Part 2: Unified Right-Missing-Point Contradiction (`no_right_missing_point`) -/
 
-private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
-    (hp : IsPrimeNat p) (hp29 : 29 ≤ p) (hs : s ≤ 3)
+private theorem no_right_missing_point_core {p s off : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp17 : 17 ≤ p) (hs : s ≤ 3)
     (hoff : off = 0 ∨ off = s)
     (htr : IsAPTransversal p (p * (p - 1) + s) H)
     (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1)
@@ -117,14 +117,18 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
     (hL : p - 3 ≤ 3 * L)
     (hsing : ∀ i < L, blockCount H p off (start + i) = 1)
     (hmaxL : start = 0 ∨ 2 ≤ blockCount H p off (start - 1))
-    (hmaxLen : ∀ a len : Nat, a + len ≤ p - 1 → (∀ i < len, blockCount H p off (a + i) = 1) → len ≤ L) :
+    (hmaxLen : ∀ a len : Nat, a + len ≤ p - 1 → (∀ i < len, blockCount H p off (a + i) = 1) → len ≤ L)
+    (hobs : ∀ j a b c : Nat, 1 ≤ j → j ≤ p - L →
+      1 ≤ a → a < p → 1 ≤ b → b < j * p → b % p ≠ 0 → 1 ≤ c → c < j * p → c % p ≠ 0 →
+      (c = 1 ∨ p - 1 ≤ 2 * L + j) →
+      ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c) :
     let f0 := uniqueOffset H p off start
     let x := off + start * p + f0
     ∀ B : Nat, L ≤ B → x + B * p ≤ p * (p - 1) + s → H (x + B * p) = true := by
   intro f0 x
   have hN_blocks : off + (p - 1) * p ≤ p * (p - 1) + s := by
     rw [Nat.mul_comm (p - 1) p]; rcases hoff with rfl | rfl <;> omega
-  have hconst := singleton_run_constant hp hp29 htr hsize hN_blocks hsub hL hsing
+  have hconst := singleton_run_constant_ge_17 hp hp17 htr hsize hN_blocks hsub hL hsing
   have hf0_spec := uniqueOffset_spec (hsing 0 (by omega))
   have hf0_1 : 1 ≤ f0 := hf0_spec.1
   have hf0_p : f0 ≤ p := hf0_spec.2.1
@@ -174,8 +178,8 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
       let candLen := t - R0
       let isCand : Nat → Bool := fun y => H y && decide (y % p ≠ x % p)
       let cands := (List.range candLen).filterMap (fun k => if isCand (R0 + k) then some (R0 + k) else none)
-      -- Property 1: every `d ∈ [1, B]` divides `t - y` for some `y ∈ cands` (and for `d = 1`, `t - y < p`)!
-      have hdiv_cand : ∀ d, 1 ≤ d → d ≤ B → ∃ y ∈ cands, d ∣ (t - y) ∧ (d = 1 → t - y < p) := by
+      -- Property 1: every `d ∈ [1, B]` satisfies `blocksD p d (t - y)` for some `y ∈ cands` (and for `d = 1`, `t - y < p`)!
+      have hdiv_cand : ∀ d, 1 ≤ d → d ≤ B → ∃ y ∈ cands, blocksD p d (t - y) ∧ (d = 1 → t - y < p) := by
         intro d hd1 hdB
         have hstart_ge : x + d ≤ t - (p - 1) * d := by
           have h1 : B * p = (B - d) * p + d * p := by rw [← Nat.add_mul, show B - d + d = B by omega]
@@ -271,13 +275,19 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
           have heq : R0 + (y - R0) = y := by omega
           have hHy : H y = true := hHi
           rw [heq]; simp [isCand, hHy, hmod_ne]
-        refine ⟨y, hy_in, ⟨p - 1 - i, by rw [hdiff_eq, Nat.mul_comm]⟩, fun hd_eq1 => by rw [hdiff_eq, hd_eq1, Nat.mul_one]; omega⟩
-      -- Property 2: every `y ∈ cands` satisfies `1 ≤ t - y < j * p`!
-      have hcand_dist : ∀ y ∈ cands, 1 ≤ t - y ∧ t - y < j * p := by
+        refine ⟨y, hy_in, ⟨⟨p - 1 - i, by rw [hdiff_eq, Nat.mul_comm]⟩, by
+            rw [hdiff_eq]; exact Nat.mul_le_mul_right d (by omega)⟩,
+          fun hd_eq1 => by rw [hdiff_eq, hd_eq1, Nat.mul_one]; omega⟩
+      -- Property 2: every `y ∈ cands` satisfies `1 ≤ t - y < j * p` AND `(t - y) % p ≠ 0`!
+      have hcand_dist : ∀ y ∈ cands, 1 ≤ t - y ∧ t - y < j * p ∧ (t - y) % p ≠ 0 := by
         intro y hy
         obtain ⟨k, hk_r, hk_eq⟩ := List.mem_filterMap.mp hy
         have hk_lt : k < candLen := List.mem_range.mp hk_r
-        have hy_eq : R0 + k = y := by split at hk_eq <;> simp_all
+        have ⟨hy_eq, hisC⟩ : R0 + k = y ∧ isCand y = true := by
+          cases hc : isCand (R0 + k) with
+          | false => simp only [hc, Bool.false_eq_true, ↓reduceIte] at hk_eq; cases hk_eq
+          | true => simp only [hc, ↓reduceIte] at hk_eq; injection hk_eq with h; exact ⟨h, h ▸ hc⟩
+        have hymod_ne : y % p ≠ x % p := of_decide_eq_true ((Bool.and_eq_true _ _).mp hisC).2
         have hjp : t - R0 < j * p := by
           have hBL : B = L + (j - 1) := by omega
           have h1 : B * p = L * p + (j - 1) * p := by rw [hBL, Nat.add_mul]
@@ -286,7 +296,14 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
             conv => rhs; rw [show j = (j - 1) + 1 by omega]
             rw [Nat.add_mul, Nat.one_mul]
           dsimp [t, x, R0]; omega
-        dsimp [candLen] at hk_lt; omega
+        have hsub_ne0 : (t - y) % p ≠ 0 := by
+          intro h0
+          have htmod : t % p = x % p := by dsimp [t]; rw [Nat.add_mul_mod_self_right]
+          have hy_le : y ≤ t := by dsimp [candLen] at hk_lt; omega
+          have h1 : (y + (t - y)) % p = t % p := by rw [Nat.add_sub_of_le hy_le]
+          rw [Nat.add_mod, h0, Nat.add_zero, Nat.mod_mod, htmod] at h1
+          exact hymod_ne h1
+        dsimp [candLen] at hk_lt; exact ⟨by omega, by omega, hsub_ne0⟩
       -- Property 3: Bound `cands.length` (≤ 2 if `t` is in tail, ≤ 3 if `t` is in full block; and if `= 3`, `p - 1 ≤ 2 * L + j`)!
       have hcands_len_eq : cands.length = listSum (List.range candLen) (fun k => if isCand (R0 + k) then 1 else 0) := by
         have aux : ∀ (l : List Nat),
@@ -361,21 +378,22 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
             · exact Or.inr (List.mem_append.mpr (Or.inr hv))
         have h1_lt_jp : 1 < j * p := by
           have : 1 * p ≤ j * p := Nat.mul_le_mul_right p hj1; omega
+        have h1_mod : 1 % p ≠ 0 := by rw [Nat.mod_eq_of_lt (by omega)]; omega
         cases hr : rest with
         | nil =>
-          obtain ⟨d, hd1, hdB, hna, _, _⟩ := divisor_obstruction (b := 1) (c := 1) hp hp29 hL hj1 hjU
-            hya_pos hya_ltp (by decide) h1_lt_jp (by decide) h1_lt_jp (Or.inl rfl)
+          obtain ⟨d, hd1, hdB, hna, _, _⟩ := hobs j (t - ya) 1 1 hj1 hjU
+            hya_pos hya_ltp (by decide) h1_lt_jp h1_mod (by decide) h1_lt_jp h1_mod (Or.inl rfl)
           obtain ⟨y, hy_in, hdy, _⟩ := hdiv_cand d hd1 (by omega)
           rcases hcand_mem y hy_in with rfl | hmr
           · exact hna hdy
           · rw [hr] at hmr; cases hmr
         | cons yb rest1 =>
           have hyb_in : yb ∈ cands := hrest_sub yb (by rw [hr]; exact List.mem_cons_self ..)
-          have ⟨hyb_pos, hyb_lt⟩ := hcand_dist yb hyb_in
+          have ⟨hyb_pos, hyb_lt, hyb_mod⟩ := hcand_dist yb hyb_in
           cases hr1 : rest1 with
           | nil =>
-            obtain ⟨d, hd1, hdB, hna, hnb, _⟩ := divisor_obstruction (c := 1) hp hp29 hL hj1 hjU
-              hya_pos hya_ltp hyb_pos hyb_lt (by decide) h1_lt_jp (Or.inl rfl)
+            obtain ⟨d, hd1, hdB, hna, hnb, _⟩ := hobs j (t - ya) (t - yb) 1 hj1 hjU
+              hya_pos hya_ltp hyb_pos hyb_lt hyb_mod (by decide) h1_lt_jp h1_mod (Or.inl rfl)
             obtain ⟨y, hy_in, hdy, _⟩ := hdiv_cand d hd1 (by omega)
             rcases hcand_mem y hy_in with rfl | hmr
             · exact hna hdy
@@ -392,9 +410,9 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
                 rw [hr, hr1, hr2] at hrest_len; simp at hrest_len
                 rcases hbound with h2 | ⟨_, h2L⟩ <;> omega
               have hyc_in : yc ∈ cands := hrest_sub yc (by rw [hr, hr1]; simp)
-              have ⟨hyc_pos, hyc_lt⟩ := hcand_dist yc hyc_in
-              obtain ⟨d, hd1, hdB, hna, hnb, hnc⟩ := divisor_obstruction hp hp29 hL hj1 hjU
-                hya_pos hya_ltp hyb_pos hyb_lt hyc_pos hyc_lt (Or.inr h2L)
+              have ⟨hyc_pos, hyc_lt, hyc_mod⟩ := hcand_dist yc hyc_in
+              obtain ⟨d, hd1, hdB, hna, hnb, hnc⟩ := hobs j (t - ya) (t - yb) (t - yc) hj1 hjU
+                hya_pos hya_ltp hyb_pos hyb_lt hyb_mod hyc_pos hyc_lt hyc_mod (Or.inr h2L)
               obtain ⟨y, hy_in, hdy, _⟩ := hdiv_cand d hd1 (by omega)
               rcases hcand_mem y hy_in with rfl | hmr
               · exact hna hdy
@@ -552,20 +570,26 @@ private theorem no_right_missing_point {p s off : Nat} {H : Nat → Bool}
           rw [h0_eq, hR0_eq]; omega
         exact Or.inl (by omega)
 
-/-! ### Part 3: Headline Theorems (Theorem 2.1, Theorem 1.1, Corollary 2.2) -/
+/-! ### Part 3: Headline Theorems (Generalized `p ≥ 23`, `p ∈ {17, 19}` with `L ≥ 9`, and `p ≥ 29`) -/
 
-/-- **Theorem 2.1 (`complete_residue_class_all_prime_ge_29`):**
-    For EVERY prime `p ≥ 29` and EVERY `0 ≤ s ≤ 3`, every `p`-AP transversal `H` on
-    `[1, p*(p-1) + s]` of size `≤ p + 1` contains an ENTIRE residue class modulo `p`! -/
-theorem complete_residue_class_all_prime_ge_29 {p s : Nat} {H : Nat → Bool}
-    (hp : IsPrimeNat p) (hp29 : 29 ≤ p) (hs : s ≤ 3)
+private theorem complete_residue_class_core {p s : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp17 : 17 ≤ p) (hs : s ≤ 3)
     (htr : IsAPTransversal p (p * (p - 1) + s) H)
-    (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1) :
+    (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1)
+    {start L : Nat}
+    (hsub : start + L ≤ p - 1)
+    (hL : p - 3 ≤ 3 * L)
+    (hsing : ∀ i < L, blockCount H p 0 (start + i) = 1)
+    (hmaxL : start = 0 ∨ 2 ≤ blockCount H p 0 (start - 1))
+    (hmaxR : start + L = p - 1 ∨ 2 ≤ blockCount H p 0 (start + L))
+    (hmaxLen : ∀ a len : Nat, a + len ≤ p - 1 → (∀ i < len, blockCount H p 0 (a + i) = 1) → len ≤ L)
+    (hobs : ∀ j a b c : Nat, 1 ≤ j → j ≤ p - L →
+      1 ≤ a → a < p → 1 ≤ b → b < j * p → b % p ≠ 0 → 1 ≤ c → c < j * p → c % p ≠ 0 →
+      (c = 1 ∨ p - 1 ≤ 2 * L + j) →
+      ∃ d : Nat, 1 ≤ d ∧ d ≤ L + j - 1 ∧ ¬ blocksD p d a ∧ ¬ blocksD p d b ∧ ¬ blocksD p d c) :
     HasFullClass p (p * (p - 1) + s) H := by
   have hN0 : 0 + (p - 1) * p ≤ p * (p - 1) + s := by rw [Nat.mul_comm (p - 1) p]; omega
-  obtain ⟨start, L, hsub, hL, hsing, hmaxL, hmaxR, hmaxLen⟩ :=
-    exists_longest_singleton_run (off := 0) (by omega) htr hsize hN0
-  have hconst := singleton_run_constant (off := 0) hp hp29 htr hsize hN0 hsub hL hsing
+  have hconst := singleton_run_constant_ge_17 (off := 0) hp hp17 htr hsize hN0 hsub hL hsing
   let f0 := uniqueOffset H p 0 start
   let x := 0 + start * p + f0
   have hf0_spec := uniqueOffset_spec (hsing 0 (by omega))
@@ -573,7 +597,7 @@ theorem complete_residue_class_all_prime_ge_29 {p s : Nat} {H : Nat → Bool}
   have hf0_p : f0 ≤ p := hf0_spec.2.1
   -- All class points to the RIGHT of the run (including the run itself) are in `H`!
   have hright_all : ∀ B : Nat, L ≤ B → x + B * p ≤ p * (p - 1) + s → H (x + B * p) = true :=
-    no_right_missing_point hp hp29 hs (Or.inl rfl) htr hsize hsub hL hsing hmaxL hmaxLen
+    no_right_missing_point_core hp hp17 hs (Or.inl rfl) htr hsize hsub hL hsing hmaxL hmaxLen hobs
   have hrun_all : ∀ i < L, H (x + i * p) = true := fun i hi => by
     have hsp := uniqueOffset_spec (hsing i hi)
     have heq : 0 + (start + i) * p + uniqueOffset H p 0 (start + i) = x + i * p := by
@@ -672,7 +696,7 @@ theorem complete_residue_class_all_prime_ge_29 {p s : Nat} {H : Nat → Bool}
       rw [show p - 2 - (p - 1 - (a + len) + i) = a + (len - 1 - i) by omega] at h1
       rw [← h1]
       exact hall1 (len - 1 - i) (by omega)
-    have hright' := no_right_missing_point hp hp29 hs (Or.inr rfl) htr' hsize' hsub' hL hsing' hmaxL' hmaxLen'
+    have hright' := no_right_missing_point_core hp hp17 hs (Or.inr rfl) htr' hsize' hsub' hL hsing' hmaxL' hmaxLen' hobs
     -- Compute the reflected offset `f0' = p + 1 - f0` in block `start'`!
     have hf0'_eq : uniqueOffset H' p s start' = p + 1 - f0 := by
       have hsp := uniqueOffset_spec (hsing' 0 (by omega))
@@ -746,25 +770,59 @@ theorem complete_residue_class_all_prime_ge_29 {p s : Nat} {H : Nat → Bool}
       dsimp [N]; omega
     rw [hinv', hHq_f] at hH'_true; cases hH'_true
 
-/-- **Theorem 1.1 (`mrst_conjecture_4_2_all_prime_ge_29`):**
-    For EVERY prime `p ≥ 29`, setting `m = p * (p - 1)`:
-    1. Sharp minimum transversal size at `m + s` (`0 ≤ s ≤ 3`) is `p - 1 + s`,
-       in particular `τ_p(m + 2) = p + 1` and `τ_p(m + 3) = p + 2`.
-    2. Mixed van der Waerden threshold `w_2(p; p + 2) = m + 3`:
-       there exists a transversal of size `p + 1` on `[1, m + 2]`, and EVERY transversal
-       on `[1, m + 3]` has size `≥ p + 2`.
-    3. Exact `p`-AP-free extremal numbers `r_p(m + 2) = r_p(m + 3) = (p - 1)^2`:
-       there exist `p`-AP-free sets of size `(p - 1)^2` on both `[1, m + 2]` and `[1, m + 3]`,
-       and EVERY `p`-AP-free set on `[1, m + 2]` or `[1, m + 3]` has size `≤ (p - 1)^2`. -/
-theorem mrst_conjecture_4_2_all_prime_ge_29 {p : Nat} (hp : IsPrimeNat p) (hp29 : 29 ≤ p) :
+/-- **Sharpened Theorem 2.1 (`complete_residue_class_all_prime_ge_23`):**
+    For EVERY prime `p ≥ 23` (closing `p = 23` purely algebraically!) and EVERY `0 ≤ s ≤ 3`,
+    every `p`-AP transversal `H` on `[1, p*(p-1) + s]` of size `≤ p + 1` contains a full residue class mod `p`. -/
+theorem complete_residue_class_all_prime_ge_23 {p s : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp23 : 23 ≤ p) (hs : s ≤ 3)
+    (htr : IsAPTransversal p (p * (p - 1) + s) H)
+    (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1) :
+    HasFullClass p (p * (p - 1) + s) H := by
+  have hN0 : 0 + (p - 1) * p ≤ p * (p - 1) + s := by rw [Nat.mul_comm (p - 1) p]; omega
+  obtain ⟨start, L, hsub, hL, hsing, hmaxL, hmaxR, hmaxLen⟩ :=
+    exists_longest_singleton_run (off := 0) (by omega) htr hsize hN0
+  exact complete_residue_class_core hp (by omega) hs htr hsize hsub hL hsing hmaxL hmaxR hmaxLen
+    (fun j a b c hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase =>
+      divisor_obstruction_ge_23 hp hp23 hL hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase)
+
+/-- **Theorem 2.1 (`complete_residue_class_all_prime_ge_29`):**
+    For EVERY prime `p ≥ 29` and EVERY `0 ≤ s ≤ 3`, every `p`-AP transversal `H` on
+    `[1, p*(p-1) + s]` of size `≤ p + 1` contains an ENTIRE residue class modulo `p`! -/
+theorem complete_residue_class_all_prime_ge_29 {p s : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp29 : 29 ≤ p) (hs : s ≤ 3)
+    (htr : IsAPTransversal p (p * (p - 1) + s) H)
+    (hsize : countIcc (p * (p - 1) + s) H ≤ p + 1) :
+    HasFullClass p (p * (p - 1) + s) H :=
+  complete_residue_class_all_prime_ge_23 hp (by omega) hs htr hsize
+
+/-- **Algebraic Pruning Lemma for `p ∈ {17, 19}` (`no_transversal_ge9_run_17_19`):**
+    On `[1, p*(p-1) + 3]`, NO `p`-AP transversal `H` of size `≤ p + 1` can possess any
+    singleton run of length `L ≥ 9` (eliminating 92/153 patterns for `p = 17` and 145/190 for `p = 19`!). -/
+theorem no_transversal_ge9_run_17_19 {p : Nat} {H : Nat → Bool}
+    (hp : IsPrimeNat p) (hp1719 : p = 17 ∨ p = 19)
+    (htr : IsAPTransversal p (p * (p - 1) + 3) H)
+    (hsize : countIcc (p * (p - 1) + 3) H ≤ p + 1)
+    {st ln : Nat} (hsub0 : st + ln ≤ p - 1) (hln9 : 9 ≤ ln)
+    (hsing0 : ∀ i < ln, blockCount H p 0 (st + i) = 1) : False := by
+  have hp17 : 17 ≤ p := by rcases hp1719 with rfl | rfl <;> omega
+  have hN0 : 0 + (p - 1) * p ≤ p * (p - 1) + 3 := by rw [Nat.mul_comm (p - 1) p]; omega
+  obtain ⟨start, L, hsub, hL, hsing, hmaxL, hmaxR, hmaxLen⟩ :=
+    exists_longest_singleton_run (off := 0) (by omega) htr hsize hN0
+  have hL9 : 9 ≤ L := Nat.le_trans hln9 (hmaxLen st ln hsub0 hsing0)
+  have hfc := complete_residue_class_core hp hp17 (Nat.le_refl 3) htr hsize hsub hL hsing hmaxL hmaxR hmaxLen
+    (fun j a b c hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase =>
+      divisor_obstruction_17_19_ge9 hp1719 hL9 hj1 hjU ha1 haU hb1 hbU hbp hc1 hcU hcp hcase)
+  have hge := hasFullClass_count_ge (p := p) (s := 3) (by omega) (by omega) htr hfc
+  omega
+
+/-- **Sharpened Theorem 1.1 (`mrst_conjecture_4_2_all_prime_ge_23`):**
+    Purely algebraic proof of MRST Conjecture 4.2 for ALL primes `p ≥ 23` (closing `p = 23` with zero search!). -/
+theorem mrst_conjecture_4_2_all_prime_ge_23 {p : Nat} (hp : IsPrimeNat p) (hp23 : 23 ≤ p) :
     let m := p * (p - 1)
-    -- (1) Threshold `w_2(p; p + 2) = m + 3`:
     (∃ H, IsAPTransversal p (m + 2) H ∧ countIcc (m + 2) H = p + 1) ∧
     (∀ H, IsAPTransversal p (m + 3) H → p + 2 ≤ countIcc (m + 3) H) ∧
-    -- (2) Sharp minimum transversals for `s = 0, 1, 2, 3`:
     (∀ s ≤ 3, (∃ H, IsAPTransversal p (m + s) H ∧ countIcc (m + s) H = p - 1 + s) ∧
               (∀ H, IsAPTransversal p (m + s) H → p - 1 + s ≤ countIcc (m + s) H)) ∧
-    -- (3) Exact `r_p(m + 2) = r_p(m + 3) = (p - 1)^2`:
     (∃ A, IsAPFree p (m + 2) A ∧ countIcc (m + 2) A = (p - 1) * (p - 1)) ∧
     (∀ A, IsAPFree p (m + 2) A → countIcc (m + 2) A ≤ (p - 1) * (p - 1)) ∧
     (∃ A, IsAPFree p (m + 3) A ∧ countIcc (m + 3) A = (p - 1) * (p - 1)) ∧
@@ -781,7 +839,7 @@ theorem mrst_conjecture_4_2_all_prime_ge_29 {p : Nat} (hp : IsPrimeNat p) (hp29 
     refine ⟨⟨canonWitness p s, canonWitness_isTransversal hp (by omega), canonWitness_count (by omega) (by omega)⟩,
             fun H htr => ?_⟩
     by_cases hle : countIcc (m + s) H ≤ p + 1
-    · have hfc := complete_residue_class_all_prime_ge_29 hp hp29 hs htr hle
+    · have hfc := complete_residue_class_all_prime_ge_23 hp hp23 hs htr hle
       exact hasFullClass_count_ge (by omega) (by omega) htr hfc
     · omega
   have h2 := hall_s 2 (by decide)
@@ -814,6 +872,31 @@ theorem mrst_conjecture_4_2_all_prime_ge_29 {p : Nat} (hp : IsPrimeNat p) (hp29 
     have hge := h3.2 _ htr
     have hcomp := countIcc_compl_add (m + 3) A
     omega
+
+/-- **Theorem 1.1 (`mrst_conjecture_4_2_all_prime_ge_29`):**
+    For EVERY prime `p ≥ 29`, setting `m = p * (p - 1)`:
+    1. Sharp minimum transversal size at `m + s` (`0 ≤ s ≤ 3`) is `p - 1 + s`,
+       in particular `τ_p(m + 2) = p + 1` and `τ_p(m + 3) = p + 2`.
+    2. Mixed van der Waerden threshold `w_2(p; p + 2) = m + 3`:
+       there exists a transversal of size `p + 1` on `[1, m + 2]`, and EVERY transversal
+       on `[1, m + 3]` has size `≥ p + 2`.
+    3. Exact `p`-AP-free extremal numbers `r_p(m + 2) = r_p(m + 3) = (p - 1)^2`:
+       there exist `p`-AP-free sets of size `(p - 1)^2` on both `[1, m + 2]` and `[1, m + 3]`,
+       and EVERY `p`-AP-free set on `[1, m + 2]` or `[1, m + 3]` has size `≤ (p - 1)^2`. -/
+theorem mrst_conjecture_4_2_all_prime_ge_29 {p : Nat} (hp : IsPrimeNat p) (hp29 : 29 ≤ p) :
+    let m := p * (p - 1)
+    -- (1) Threshold `w_2(p; p + 2) = m + 3`:
+    (∃ H, IsAPTransversal p (m + 2) H ∧ countIcc (m + 2) H = p + 1) ∧
+    (∀ H, IsAPTransversal p (m + 3) H → p + 2 ≤ countIcc (m + 3) H) ∧
+    -- (2) Sharp minimum transversals for `s = 0, 1, 2, 3`:
+    (∀ s ≤ 3, (∃ H, IsAPTransversal p (m + s) H ∧ countIcc (m + s) H = p - 1 + s) ∧
+              (∀ H, IsAPTransversal p (m + s) H → p - 1 + s ≤ countIcc (m + s) H)) ∧
+    -- (3) Exact `r_p(m + 2) = r_p(m + 3) = (p - 1)^2`:
+    (∃ A, IsAPFree p (m + 2) A ∧ countIcc (m + 2) A = (p - 1) * (p - 1)) ∧
+    (∀ A, IsAPFree p (m + 2) A → countIcc (m + 2) A ≤ (p - 1) * (p - 1)) ∧
+    (∃ A, IsAPFree p (m + 3) A ∧ countIcc (m + 3) A = (p - 1) * (p - 1)) ∧
+    (∀ A, IsAPFree p (m + 3) A → countIcc (m + 3) A ≤ (p - 1) * (p - 1)) :=
+  mrst_conjecture_4_2_all_prime_ge_23 hp (by omega)
 
 /-! ### Part 4: Corollary 2.2 — Exact Extremal Counts for ALL Primes `p ≥ 29` -/
 

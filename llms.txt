@@ -1,6 +1,6 @@
 # erdos142-mrst-all-prime
 
-> Mixed van der Waerden thresholds for primes. Lean 4.35.0 proofs at 5, 7 and all primes ≥ 29, with direct SAT checks at 11, 13, 17, 19 and 23. The solver lies outside the Lean kernel. Erdős #142 remains open.
+> Complete zero-Mathlib Lean 4.36.0 pure-kernel proof of MRST Conjecture 4.2 for ALL primes p ≥ 5 (`MRST.Palomar.mrst_conjecture_4_2_all_primes`, zero `native_decide`, zero SAT dependencies, standard axioms only). Independent CaDiCaL SAT scripts are retained only as cross-checks. Erdős #142 remains open.
 
 ## Documentation
 - [README.md](README.md): Overview, Palomar targets, and historical replay summary and finite SAT checks

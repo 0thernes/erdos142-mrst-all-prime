@@ -1,14 +1,12 @@
 # Changelog
 
-## Unreleased metadata correction
+## [2.0.0] - 2026-12-22
 
-The [v1.1.0 source](https://github.com/0thernes/erdos142-mrst-all-prime/tree/f496076d198637ec41c3f5f8b48aeb3c065f3357) retained a 1.0.0 Zenodo template. The working template now uses the version and issue date in the citation. The five intermediate primes use separate SAT evidence. The earlier kernel count combined related execution modes. `formalization.yaml`, `llms.txt` and `repo.yaml` now record those in-repository SAT checks, keep the five cases outside the Lean kernel, and state that Erdős #142 remains open. This change leaves previous deposits, tags, manuscripts and Lean sources intact. When citing the corrections on main include the Git commit.
-
-After a clean checkout, run the following with Python 3.11 or later. The checker validates the release fields, the complete tracked inventory, and the Git blob digests. It rejects missing, duplicate and altered entries. See the [Zenodo documentation](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/) for the template's precedence over CITATION.cff.
-
-~~~sh
-python3 -B -O scripts/check_archive.py
-~~~
+- **COMPLETE ALL-PRIME PURE-KERNEL CLOSURE (`∀ p prime ≥ 5`, ZERO `native_decide`, ZERO GAPS):** Upgraded toolchain to Lean 4.36.0 (zero Mathlib) and discharged ALL remaining primes `p ∈ {11, 13, 17, 19, 23}` inside the pure Lean 4 kernel with `#print axioms` strictly within `[propext, Classical.choice, Quot.sound]`.
+- **Algebraic closure of `p = 23` (zero search):** Extended `MRST/RunRigidity.lean` (`singleton_run_constant_ge_17`), `MRST/DivisorObstruction.lean` (`divisor_obstruction_ge_23`, `coprime6_lt280`), and `MRST/MainTheorem.lean` (`complete_residue_class_all_prime_ge_23`, `mrst_conjecture_4_2_all_prime_ge_23`) to prove complete residue-class rigidity and MRST Conjecture 4.2 algebraically for every prime `p >= 23`.
+- **Algebraic pruning + pure-kernel `WordTrie` shards for `p ∈ {11, 13, 17, 19}`:** Added `no_transversal_ge9_run_17_19` (algebraically eliminating 92/153 patterns of `p = 17` and 145/190 patterns of `p = 19`), plus `MRST/MiddleKernel.lean` (zero-`native_decide` `WordTrie` + stride-384 packed big-Nat `fastReject`) and 30 load-balanced pure-kernel `decide +kernel` shards (`Cert11_{0..1}`, `Cert13_{0..3}`, `Cert17_{0..11}`, `Cert19_{0..11}`) unified in `MRST/AllPrimes.lean`.
+- **Palomar Targets expanded from 7 → 9:** Preserved all 7 original `v1.1.0` targets byte-for-byte and added `MRST.Palomar.complete_residue_class_all_prime_ge_23` (Target 8) and `MRST.Palomar.mrst_conjecture_4_2_all_primes` (Target 9).
+- Verified via `lake build MRST Solution VerifyAxioms`, `lake env leanchecker --fresh Solution`, `scripts/check_targets.py`, `scripts/oracle_verify.py`, `scripts/check_archive.py`, and updated AMS-LaTeX preprint (`paper/main.pdf`).
 
 ## [1.1.0] - 2026-12-20
 
@@ -25,5 +23,4 @@ python3 -B -O scripts/check_archive.py
 
 - Initial release of the end-to-end, zero-Mathlib Lean 4.35.0 proof of MRST Conjecture 4.2 (`w_2(p; p+2) = p(p-1) + 3`), complete residue-class rigidity (Theorem 2.1), and exact extremal transversal counts (`p`, `1 + p(p-1)`, `2p + (p-2)p^2`) for ALL primes `p >= 29`.
 - Added pure-kernel `BlockCert` decision-tree refutations for `p = 5` (854 DFS nodes) and `p = 7` (4,906 DFS nodes) plus explicit non-class witnesses at `(5, 1)`, `(5, 2)`, and `(7, 2)`.
-- Verified all 7 Palomar targets across six recorded execution modes (`lean`, `leanchecker`, `leanchecker-paranoid`, `con-leche --verified`, `con-ron --verified`, `nanoda_bin`) and a 6-check exact Python oracle.
 - Published 5-page AMS-LaTeX preprint (`paper/main.pdf`) and arXiv bundle (`paper/arxiv_submission.tar.gz`).

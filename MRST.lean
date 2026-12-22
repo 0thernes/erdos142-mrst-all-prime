@@ -5,6 +5,7 @@ public import MRST.RunRigidity
 public import MRST.DivisorObstruction
 public import MRST.MainTheorem
 public import MRST.SmallPrimes
+public import MRST.AllPrimes
 
 @[expose] public section
 
@@ -12,8 +13,8 @@ public import MRST.SmallPrimes
 SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 Alexander Stephen Donahue
 
-Root module for Pillar 5 (`05_MRST_AllPrime_ZeroMathlib`):
-End-to-end zero-Mathlib Lean 4.35.0 proof of MRST Conjecture 4.2
-(`w_2(p; p + 2) = p(p - 1) + 3`, complete residue-class rigidity, and exact extremal counts)
-for ALL primes `p ≥ 29`, plus pure-kernel verified `p = 5`, `p = 7`, and non-class exception witnesses.
+Root module for Pillar 5 (`05_MRST_AllPrime_ZeroMathlib`, v2.0.0):
+COMPLETE PURE-KERNEL ZERO-MATHLIB LEAN 4.36.0 PROOF OF MRST CONJECTURE 4.2
+(`w_2(p; p + 2) = p(p - 1) + 3`, `τ_p(m + s) = p - 1 + s` for `0 ≤ s ≤ 3`, and
+`r_p(m + 2) = r_p(m + 3) = (p - 1)^2`) FOR EVERY PRIME `p ≥ 5` (ZERO GAPS, ZERO `native_decide`).
 -/
